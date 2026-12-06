@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Building2, KeyRound, LoaderCircle, LockKeyhole, MailCheck, Ticket } from "lucide-react";
+import { Building2, Eye, EyeOff, KeyRound, LoaderCircle, MailCheck, Ticket } from "lucide-react";
 import {
   createOrganization,
   joinWithInvite,
@@ -21,6 +21,36 @@ function Field({ id, label, ...props }) {
       </label>
       <input id={id} className="form-input" {...props} />
     </>
+  );
+}
+
+// Sign-in style: the label is read out but the placeholder shows it
+function QuietField({ id, label, ...props }) {
+  return (
+    <>
+      <label className="sr-only" htmlFor={id}>
+        {label}
+      </label>
+      <input id={id} className="form-input auth-input" placeholder={label} {...props} />
+    </>
+  );
+}
+
+function PasswordField({ id, label = "Password", ...props }) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="auth-password">
+      <QuietField id={id} label={label} type={shown ? "text" : "password"} {...props} />
+      <button
+        type="button"
+        className="auth-eye"
+        onClick={() => setShown(!shown)}
+        aria-label={shown ? "Hide password" : "Show password"}
+        aria-pressed={shown}
+      >
+        {shown ? <EyeOff size={22} aria-hidden="true" /> : <Eye size={22} aria-hidden="true" />}
+      </button>
+    </div>
   );
 }
 
@@ -95,63 +125,80 @@ function SignIn({ onLocalOnly }) {
     );
   }
 
+  const title = mode === "up" ? "Create your account" : mode === "reset" ? "Reset your password" : "Welcome back!";
+
   return (
-    <form className="auth-card" onSubmit={submit}>
-      <span className="pin-icon" aria-hidden="true">
-        <LockKeyhole size={30} />
-      </span>
-      <h1 className="pin-title">
-        {mode === "up" ? "Create a therapist account" : mode === "reset" ? "Reset your password" : "Therapist sign in"}
-      </h1>
-      <p className="pin-sub">
-        {mode === "reset"
-          ? "We'll email you a link to choose a new one."
-          : "See your patients' progress from any device, and set their goals."}
+    <form className="auth-card auth-card--signin" onSubmit={submit}>
+      <img className="auth-logo" src="/favicon.svg" alt="" aria-hidden="true" />
+      <h1 className="auth-title">{title}</h1>
+      <p className="auth-switch">
+        {mode === "in" ? (
+          <>
+            New to AirGrip?{" "}
+            <button type="button" className="link-btn link-btn--inline auth-link" onClick={() => switchTo("up")}>
+              Create an account
+            </button>
+          </>
+        ) : mode === "up" ? (
+          <>
+            Already have an account?{" "}
+            <button type="button" className="link-btn link-btn--inline auth-link" onClick={() => switchTo("in")}>
+              Sign in
+            </button>
+          </>
+        ) : (
+          <>
+            We'll email you a link to choose a new one.{" "}
+            <button type="button" className="link-btn link-btn--inline auth-link" onClick={() => switchTo("in")}>
+              Back to sign in
+            </button>
+          </>
+        )}
       </p>
 
-      {mode === "up" && (
-        <Field id="auth-name" label="Your name" autoComplete="name" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="e.g. Dr. Rivera" />
-      )}
-      <Field id="auth-email" label="Email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-      {mode !== "reset" && (
-        <Field
-          id="auth-password"
-          label="Password"
-          type="password"
-          required
-          minLength={mode === "up" ? MIN_PASSWORD : undefined}
-          autoComplete={mode === "up" ? "new-password" : "current-password"}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+      <div className="auth-fields">
+        {mode === "up" && (
+          <QuietField id="auth-name" label="Your name" autoComplete="name" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
+        )}
+        <QuietField id="auth-email" label="Email address" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        {mode !== "reset" && (
+          <PasswordField
+            id="auth-password"
+            label={mode === "up" ? `Password (at least ${MIN_PASSWORD} characters)` : "Password"}
+            required
+            minLength={mode === "up" ? MIN_PASSWORD : undefined}
+            autoComplete={mode === "up" ? "new-password" : "current-password"}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        )}
+      </div>
+
+      {mode === "in" && (
+        <div className="auth-row">
+          <button type="button" className="link-btn auth-link" onClick={() => switchTo("reset")}>
+            Forgot password?
+          </button>
+        </div>
       )}
 
       <p className="pin-error" role="alert">
         {error}
       </p>
-      <Submit busy={busy}>{mode === "up" ? "Create account" : mode === "reset" ? "Send the link" : "Sign in"}</Submit>
+      <button className="btn btn-primary auth-pill" disabled={busy}>
+        {busy && <LoaderCircle size={18} className="spin" aria-hidden="true" />}
+        {mode === "up" ? "Create account" : mode === "reset" ? "Send the link" : "Sign in"}
+      </button>
 
-      <div className="auth-links">
-        {mode === "in" ? (
-          <>
-            <button type="button" className="link-btn" onClick={() => switchTo("up")}>
-              New here? Create an account
-            </button>
-            <button type="button" className="link-btn" onClick={() => switchTo("reset")}>
-              Forgot password?
-            </button>
-          </>
-        ) : (
-          <button type="button" className="link-btn" onClick={() => switchTo("in")}>
-            Back to sign in
+      {onLocalOnly && mode === "in" && (
+        <>
+          <div className="auth-or" role="presentation">
+            <span>OR</span>
+          </div>
+          <button type="button" className="link-btn auth-link" onClick={onLocalOnly}>
+            Use without an account (PIN, this device only)
           </button>
-        )}
-      </div>
-
-      {onLocalOnly && (
-        <button type="button" className="link-btn auth-local" onClick={onLocalOnly}>
-          Use without an account, on this device only (PIN)
-        </button>
+        </>
       )}
     </form>
   );
@@ -254,5 +301,16 @@ export default function StaffGate({ onLocalOnly }) {
       </div>
     );
   else content = <NoOrganization user={staff.user} />;
-  return <div className="auth">{content}</div>;
+  return (
+    <div className="auth">
+      <div className="auth-pane">{content}</div>
+      <aside className="auth-art" aria-hidden="true">
+        <div className="auth-art-pattern" />
+        <p className="auth-art-quote">
+          <strong>Every rep counts.</strong>
+          <span>See range of motion, tremor and grip for each resident, from any device.</span>
+        </p>
+      </aside>
+    </div>
+  );
 }
