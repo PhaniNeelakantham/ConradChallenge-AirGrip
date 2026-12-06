@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Building2, LoaderCircle, LogOut, Tablet, Trash2, UserPlus } from "lucide-react";
+import { Building2, LoaderCircle, LogOut, MonitorSmartphone, Trash2, UserPlus } from "lucide-react";
 import { createJoinCode, listDevices, listMembers, revokeDevice, setActiveOrg, signOut, useStaff } from "../backend/staff";
 import { getDevice, pairDevice, useSync } from "../backend/sync";
 import { relativeDay } from "../data/caseload";
@@ -28,7 +28,7 @@ export default function FacilityPanel({ org }) {
   const isAdmin = org.role === "admin";
   const [devices, setDevices] = useState(null);
   const [members, setMembers] = useState(null);
-  const [tabletCode, setTabletCode] = useState(null);
+  const [deviceCode, setDeviceCode] = useState(null);
   const [invite, setInvite] = useState(null);
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState("");
@@ -63,7 +63,7 @@ export default function FacilityPanel({ org }) {
     }
   };
 
-  const thisTabletPaired = Boolean(getDevice());
+  const thisDevicePaired = Boolean(getDevice());
 
   return (
     <article className="clinic-patient facility">
@@ -99,29 +99,29 @@ export default function FacilityPanel({ org }) {
       <div className="clinic-grid">
         <section className="card clinic-card">
           <h3 className="clinic-card-title">
-            <Tablet size={18} aria-hidden="true" /> Residents' tablets
+            <MonitorSmartphone size={18} aria-hidden="true" /> Residents' devices
           </h3>
           <p className="card-sub">
-            A paired tablet uploads residents' games here and gets their plans. Residents just tap their name: no
+            A paired device uploads residents' games here and gets their plans. Residents just tap their name: no
             passwords.
           </p>
-          {tabletCode ? (
-            <CodeCard code={tabletCode} minutes="15 minutes" onClose={() => setTabletCode(null)}>
+          {deviceCode ? (
+            <CodeCard code={deviceCode} minutes="15 minutes" onClose={() => setDeviceCode(null)}>
               <span className="clinic-fine">
-                On the tablet: Settings, then <strong>Connect to a facility</strong>, and enter this code.
+                On the device: Settings, then <strong>Connect to a facility</strong>, and enter this code.
               </span>
             </CodeCard>
           ) : (
             <div className="facility-actions">
-              <button className="btn btn-primary" disabled={!!busy} onClick={act("code", async () => setTabletCode(await createJoinCode(org.orgId, "device")))}>
-                {busy === "code" && <LoaderCircle size={18} className="spin" aria-hidden="true" />} Pair a tablet
+              <button className="btn btn-primary" disabled={!!busy} onClick={act("code", async () => setDeviceCode(await createJoinCode(org.orgId, "device")))}>
+                {busy === "code" && <LoaderCircle size={18} className="spin" aria-hidden="true" />} Pair a device
               </button>
-              {!thisTabletPaired && (
+              {!thisDevicePaired && (
                 <button
                   className="btn btn-secondary"
                   disabled={!!busy}
                   onClick={act("here", async () => {
-                    await pairDevice(await createJoinCode(org.orgId, "device"), "Tablet");
+                    await pairDevice(await createJoinCode(org.orgId, "device"), "Device");
                     load();
                   })}
                 >
@@ -130,25 +130,25 @@ export default function FacilityPanel({ org }) {
               )}
             </div>
           )}
-          {thisTabletPaired && sync.device?.orgId === org.orgId && (
+          {thisDevicePaired && sync.device?.orgId === org.orgId && (
             <p className="clinic-fine">This device is one of them.</p>
           )}
           <ul className="facility-list">
             {devices === null ? (
               <li className="clinic-fine">Loading…</li>
             ) : devices.length === 0 ? (
-              <li className="clinic-fine">No tablets yet.</li>
+              <li className="clinic-fine">No devices yet.</li>
             ) : (
               devices.map((d) => (
                 <li key={d.id}>
-                  <Tablet size={18} aria-hidden="true" />
+                  <MonitorSmartphone size={18} aria-hidden="true" />
                   <span>
-                    <strong>{d.name || "Tablet"}</strong>
+                    <strong>{d.name || "Device"}</strong>
                     <small>Last synced: {d.last_seen_at ? relativeDay(Date.parse(d.last_seen_at)) : "not yet"}</small>
                   </span>
                   <button
                     className="icon-btn"
-                    aria-label={`Unpair ${d.name || "tablet"}`}
+                    aria-label={`Unpair ${d.name || "device"}`}
                     title="Unpair"
                     disabled={!!busy}
                     onClick={act(`rm-${d.id}`, async () => {

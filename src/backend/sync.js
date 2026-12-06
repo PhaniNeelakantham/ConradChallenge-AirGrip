@@ -19,7 +19,7 @@ const DEVICE_KEY = "airgrip.device";
 const OUTBOX_KEY = "airgrip.outbox.v1"; // baselines and removals waiting to upload
 const CURSOR_KEY = "airgrip.sync.cursor"; // newest server session already pulled
 const LAST_KEY = "airgrip.sync.last";
-const NOTICE_KEY = "airgrip.sync.notice"; // why the tablet was disconnected, until it pairs again
+const NOTICE_KEY = "airgrip.sync.notice"; // why the device was disconnected, until it pairs again
 const PERIOD_MS = 2 * 60 * 1000;
 const PAGE = 1000; // Supabase's default row limit per request
 
@@ -102,7 +102,7 @@ export async function pairDevice(code, name) {
   });
   if (error) throw new Error(friendlyError(error));
   if (data?.error) throw new Error(data.error);
-  if (data?.kind !== "device") throw new Error("That's an invite for a therapist, not a tablet code.");
+  if (data?.kind !== "device") throw new Error("That's an invite for a therapist, not a device pairing code.");
   device = { orgId: data.org_id, orgName: data.org_name, name: name || null, pairedAt: Date.now() };
   writeJson(DEVICE_KEY, device);
   writeJson(CURSOR_KEY, null);
@@ -166,7 +166,7 @@ async function syncOnce() {
     if (!check) {
       // The facility unpaired this tablet
       await unpairDevice();
-      const notice = "The facility disconnected this tablet. Everything played here is still on it. Pair again to keep syncing.";
+      const notice = "The facility disconnected this device. Everything played here is still on it. Pair again to keep syncing.";
       writeJson(NOTICE_KEY, notice);
       setStatus({ state: "error", error: notice });
       return;
@@ -334,7 +334,7 @@ export function startSync() {
   document.addEventListener("visibilitychange", onVisible);
   // A therapist's change shows up right away
   channel = deviceClient
-    .channel("tablet")
+    .channel("device")
     .on("postgres_changes", { event: "*", schema: "public", table: "plans" }, () => schedule(300))
     .on("postgres_changes", { event: "*", schema: "public", table: "patients" }, () => schedule(300))
     .subscribe();

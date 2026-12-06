@@ -1,4 +1,5 @@
 import { Gamepad2, House, Stethoscope, TrendingUp } from "lucide-react";
+import { useTherapistButton } from "../data/therapistButton";
 
 const ITEMS = [
   { id: "home", label: "Home", icon: House },
@@ -9,6 +10,7 @@ const ITEMS = [
 // Main navigation: a bar along the bottom in portrait, a rail down the left in
 // landscape. The therapist dashboard sits apart from the patient's own tabs.
 export default function BottomNav({ tab, onChange, onOpenClinic }) {
+  const { shown } = useTherapistButton();
   return (
     <nav className="bottom-nav" aria-label="Main">
       {/* Only shown when the nav becomes a side rail (landscape) */}
@@ -26,7 +28,7 @@ export default function BottomNav({ tab, onChange, onOpenClinic }) {
           </button>
         ))}
       </div>
-      {onOpenClinic && (
+      {onOpenClinic && shown && (
         <button className="nav-item nav-clinic" onClick={onOpenClinic} aria-label="Therapist dashboard">
           <Stethoscope size={22} strokeWidth={2.2} aria-hidden="true" />
           Therapist

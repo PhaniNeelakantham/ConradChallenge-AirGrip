@@ -34,6 +34,6 @@ export function friendlyError(error) {
   if (/Email not confirmed/i.test(msg)) return "Confirm your email first: open the link we sent you.";
   if (/already registered/i.test(msg)) return "There's already an account with that email. Sign in instead.";
   if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return "Couldn't reach the server. Check the connection.";
-  if (/Anonymous sign-ins are disabled/i.test(msg)) return "Tablet pairing is switched off on the server (anonymous sign-ins).";
+  if (/Anonymous sign-ins are disabled/i.test(msg)) return "Device pairing is switched off on the server (anonymous sign-ins).";
   return msg;
 }

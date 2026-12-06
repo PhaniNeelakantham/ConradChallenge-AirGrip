@@ -16,7 +16,7 @@ function SyncLine({ sync }) {
     return (
       <span className="facility-sync facility-sync--warn">
         <CloudOff size={15} aria-hidden="true" /> Offline.{" "}
-        {sync.waiting ? `${sync.waiting} waiting to upload, safe on this tablet.` : "Games still save on this tablet."}
+        {sync.waiting ? `${sync.waiting} waiting to upload, safe on this device.` : "Games still save on this device."}
       </span>
     );
   }
@@ -24,7 +24,7 @@ function SyncLine({ sync }) {
     return (
       <span className="facility-sync facility-sync--warn">
         {sync.error}
-        {sync.waiting > 0 && ` ${sync.waiting} waiting to upload, safe on this tablet.`}
+        {sync.waiting > 0 && ` ${sync.waiting} waiting to upload, safe on this device.`}
       </span>
     );
   }
@@ -62,7 +62,7 @@ export default function FacilityConnect() {
         </button>
         {confirmLeave ? (
           <div className="facility-leave">
-            <p>Stop syncing with {sync.device.orgName}? Everyone and their history stay on this tablet.</p>
+            <p>Stop syncing with {sync.device.orgName}? Everyone and their history stay on this device.</p>
             <button className="btn btn-secondary" onClick={() => unpairDevice().then(() => setConfirmLeave(false))}>
               Disconnect
             </button>
@@ -117,7 +117,7 @@ export default function FacilityConnect() {
     <form className="facility-pair" onSubmit={submit}>
       <strong>Connect to a facility</strong>
       <p className="sheet-note">
-        A therapist gets a 6-digit code from their dashboard (Facility, then Pair a tablet). Everyone on this tablet and
+        A therapist gets a 6-digit code from their dashboard (Facility, then Pair a device). Everyone on this device and
         their history will be shared with the facility.
       </p>
       <label className="form-label" htmlFor="pair-code">
@@ -135,9 +135,9 @@ export default function FacilityConnect() {
         placeholder="123 456"
       />
       <label className="form-label" htmlFor="pair-name">
-        Name this tablet <small>(optional)</small>
+        Name this device <small>(optional)</small>
       </label>
-      <input id="pair-name" className="form-input" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Lounge tablet" />
+      <input id="pair-name" className="form-input" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Lounge iPad" />
       {error && (
         <p className="pin-error" role="alert">
           {error}

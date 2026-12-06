@@ -200,7 +200,7 @@ function NoOrganization({ user }) {
       <h1 className="pin-title">{mode === "create" ? "Set up your facility" : "Join your team"}</h1>
       <p className="pin-sub">
         {mode === "create"
-          ? "Your residents, tablets and colleagues live here. You'll be its admin."
+          ? "Your residents, devices and colleagues live here. You'll be its admin."
           : "Enter the 6-digit invite code your admin gave you."}
       </p>
 

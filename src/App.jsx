@@ -315,6 +315,7 @@ function App() {
             onEditProfile={() => setPeople({ view: "edit" })}
             onSetupProfile={() => setPeople({ view: "setup" })}
             onDemoModeChange={changeDemoMode}
+            onOpenClinic={() => setClinicOpen(true)}
             onOpenBaseline={openBaseline}
             connectionState={sensor.connectionState}
             demoMode={demoMode}

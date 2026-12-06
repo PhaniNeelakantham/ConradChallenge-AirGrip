@@ -265,7 +265,7 @@ export default function TherapistDashboard({ demoMode, savedSessions, onClose })
           {remote && <AddResident onAdd={onAddResident} />}
           {remote && summaries.length === 0 && (
             <p className="clinic-fine">
-              Add residents here, or pair a tablet: everyone on it joins {org.orgName} with their history.
+              Add residents here, or pair a device: everyone on it joins {org.orgName} with their history.
             </p>
           )}
           {!demoMode && !remote && (

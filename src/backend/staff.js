@@ -132,7 +132,7 @@ export async function joinWithInvite(code, myName) {
     await staffClient.rpc("redeem_join_code", { join_code: String(code).replace(/\D/g, ""), label: myName || null })
   );
   if (res?.error) throw new Error(res.error);
-  if (res.kind === "device") throw new Error("That's a tablet pairing code. Ask your admin for a therapist invite.");
+  if (res.kind === "device") throw new Error("That's a device pairing code. Ask your admin for a therapist invite.");
   setActiveOrg(res.org_id);
   await refreshMemberships();
   return res;
