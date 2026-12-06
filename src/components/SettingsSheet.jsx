@@ -1,15 +1,15 @@
 import { useEffect } from "react";
 import { useScrollLock } from "../hooks/useScrollLock";
 import { createPortal } from "react-dom";
-import { Check, ChevronRight, Hand, ScanLine, Stethoscope, X } from "lucide-react";
+import { Check, Hand, ScanLine, X } from "lucide-react";
 import { setHand, useHand } from "../data/hand";
 import { useBaseline } from "../data/baseline";
 import { useGuest } from "../data/guest";
 import { setDevMode, useDevMode } from "../data/devMode";
 import { useProfiles } from "../data/profiles";
-import { backendEnabled } from "../backend/client";
 import Avatar from "../profiles/Avatar";
 import FacilityConnect from "./FacilityConnect";
+import { backendEnabled } from "../backend/client";
 
 const HANDS = [
   { id: "left", label: "Left hand" },
@@ -17,7 +17,7 @@ const HANDS = [
 ];
 
 // Settings sheet: profile, hand, Developer mode
-export default function SettingsSheet({ demoMode, onClose, onOpenBaseline, onSwitchPerson, onEditProfile, onOpenClinic }) {
+export default function SettingsSheet({ demoMode, onDemoModeChange, onClose, onOpenBaseline, onSwitchPerson, onEditProfile }) {
   const { active } = useProfiles();
   const hand = useHand();
   const baseline = useBaseline(demoMode);
@@ -114,32 +114,40 @@ export default function SettingsSheet({ demoMode, onClose, onOpenBaseline, onSwi
           </button>
         )}
 
-        <div className="sheet-divider" />
-        <button
-          className="sheet-clinic"
-          onClick={() => {
-            onClose();
-            onOpenClinic();
-          }}
-        >
-          <span className="sheet-clinic-icon" aria-hidden="true">
-            <Stethoscope size={20} />
-          </span>
-          <span className="sheet-clinic-text">
-            <strong>Therapist dashboard</strong>
-            <span>Set goals and review progress. {backendEnabled ? "Therapist sign-in." : "PIN protected."}</span>
-          </span>
-          <ChevronRight size={20} aria-hidden="true" />
-        </button>
-        {!guest && !demoMode && <FacilityConnect />}
 
         <div className="sheet-divider" />
+        {onDemoModeChange && (
+          <label className="switch-row sheet-switch">
+            <span>
+              <strong>Demo mode</strong>
+              <small className="sheet-switch-note">Sample data and a pretend sensor. Nothing is saved.</small>
+            </span>
+            <button
+              className="switch"
+              role="switch"
+              aria-label="Demo mode"
+              aria-checked={demoMode}
+              onClick={() => onDemoModeChange(!demoMode)}
+            />
+          </label>
+        )}
         <label className="switch-row sheet-switch">
           <span>
             <strong>Developer mode</strong>
           </span>
-          <button className="switch" role="switch" aria-checked={devMode} onClick={() => setDevMode(!devMode)} />
+          <button className="switch" role="switch" aria-label="Developer mode" aria-checked={devMode} onClick={() => setDevMode(!devMode)} />
         </label>
+
+        {/* Set up once by staff, so it sits apart at the bottom */}
+        {backendEnabled && !guest && !demoMode && (
+          <section className="sheet-section" aria-labelledby="facility-heading">
+            <div className="sheet-divider" />
+            <h3 id="facility-heading" className="sheet-section-title">
+              For facilities
+            </h3>
+            <FacilityConnect />
+          </section>
+        )}
       </div>
     </div>,
     document.body

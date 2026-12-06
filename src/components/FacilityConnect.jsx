@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Building2, CheckCircle2, CloudOff, LoaderCircle, RefreshCw } from "lucide-react";
+import { Building2, CheckCircle2, ChevronRight, CloudOff, LoaderCircle, RefreshCw } from "lucide-react";
 import { backendEnabled } from "../backend/client";
 import { pairDevice, syncNow, unpairDevice, useSync } from "../backend/sync";
 import { relativeDay } from "../data/caseload";
@@ -93,6 +93,7 @@ export default function FacilityConnect() {
             <span>Share residents' progress with their therapists.</span>
           )}
         </span>
+        <ChevronRight size={20} aria-hidden="true" />
       </button>
     );
   }

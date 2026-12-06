@@ -29,9 +29,9 @@ export default function Home({
   onSwitchPerson,
   onEditProfile,
   onSetupProfile,
-  onOpenClinic,
   connectionState,
   demoMode,
+  onDemoModeChange,
 }) {
   const { active } = useProfiles();
   const WEEKLY_GOAL = weeklyGoalOf(active); // this person's goal
@@ -85,11 +85,11 @@ export default function Home({
       {settingsOpen && (
         <SettingsSheet
           demoMode={demoMode}
+          onDemoModeChange={onDemoModeChange}
           onClose={() => setSettingsOpen(false)}
           onOpenBaseline={onOpenBaseline}
           onSwitchPerson={onSwitchPerson}
           onEditProfile={onEditProfile}
-          onOpenClinic={onOpenClinic}
         />
       )}
 

@@ -1139,6 +1139,33 @@ p {
   color: var(--on-primary);
 }
 
+/* Home, Games, Progress share the bar; the therapist button sits apart */
+.nav-tabs {
+  flex: 3;
+  display: flex;
+  gap: 4px;
+}
+
+.nav-clinic {
+  position: relative;
+  margin-left: 9px;
+  color: var(--icon-lavender);
+}
+
+.nav-clinic::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 14px;
+  bottom: 14px;
+  width: 1px;
+  background: var(--border);
+}
+
+.nav-clinic:hover {
+  background: var(--tint-lavender);
+}
+
 /* banners & empty states */
 .banner {
   display: flex;
@@ -4307,6 +4334,47 @@ button.game-card:hover {
     border-radius: 22px;
   }
 
+  /* The tabs share the rail's height: big, easy targets instead of empty space */
+  .nav-tabs {
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .nav-tabs .nav-item {
+    flex: 1 1 0;
+    max-height: 168px;
+    gap: 8px;
+    font-size: 15px;
+  }
+
+  .nav-tabs .nav-item svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  /* Therapist: pinned to the bottom, below a line */
+  .nav-clinic {
+    margin: 14px 0 0;
+    min-height: 84px;
+    background: var(--tint-lavender);
+  }
+
+  .nav-clinic::before {
+    left: 14px;
+    right: 14px;
+    top: -8px;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+  }
+
+  .nav-clinic svg {
+    width: 26px;
+    height: 26px;
+  }
+
   /* Home, Games, Progress: content sits beside the rail */
   .screen--tabs {
     max-width: 1280px;
@@ -4539,6 +4607,20 @@ button.game-card:hover {
   .nav-item {
     min-height: 64px;
     font-size: 12px;
+  }
+
+  .nav-tabs .nav-item {
+    font-size: 13px;
+  }
+
+  .nav-tabs .nav-item svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .nav-clinic {
+    min-height: 64px;
+    margin-top: 10px;
   }
 
   .screen--tabs {
@@ -6030,4 +6112,23 @@ button:disabled {
   font-size: 28px;
   letter-spacing: 0.12em;
   font-variant-numeric: tabular-nums;
+}
+
+
+.sheet-switch + .sheet-switch {
+  margin-top: 8px;
+}
+
+/* Settings: a labelled group at the bottom (For facilities) */
+.sheet-section-title {
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.sheet-section .facility-connect {
+  margin-top: 0;
 }

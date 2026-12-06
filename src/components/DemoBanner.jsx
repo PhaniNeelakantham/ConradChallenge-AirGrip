@@ -5,7 +5,7 @@ export default function DemoBanner({ onNavigate }) {
     <div className="banner tint-butter" role="status">
       <FlaskConical size={18} aria-hidden="true" />
       <span>
-        Showing <strong>sample data</strong>. Turn off Demo mode in{" "}
+        Showing <strong>sample data</strong>. Turn off Demo mode in Settings or{" "}
         <button className="link-btn" onClick={() => onNavigate("games")}>
           Games
         </button>{" "}

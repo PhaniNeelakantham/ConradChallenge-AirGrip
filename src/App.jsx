@@ -314,7 +314,7 @@ function App() {
             onSwitchPerson={() => setPeople({ view: "who" })}
             onEditProfile={() => setPeople({ view: "edit" })}
             onSetupProfile={() => setPeople({ view: "setup" })}
-            onOpenClinic={() => setClinicOpen(true)}
+            onDemoModeChange={changeDemoMode}
             onOpenBaseline={openBaseline}
             connectionState={sensor.connectionState}
             demoMode={demoMode}
@@ -338,7 +338,7 @@ function App() {
           <ProgressTracker sessions={sessions} demoMode={demoMode} onNavigate={navigate} />
         )}
       </main>
-      <BottomNav tab={tab} onChange={navigate} />
+      <BottomNav tab={tab} onChange={navigate} onOpenClinic={() => setClinicOpen(true)} />
       {clinicOpen && <TherapistDashboard demoMode={demoMode} savedSessions={savedSessions} onClose={closeClinic} />}
     </>
   );
