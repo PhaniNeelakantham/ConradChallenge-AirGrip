@@ -4416,8 +4416,15 @@ button.game-card:hover {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  /* A centred row of cards, however many people there are */
   .people-grid {
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .people-grid .people-tile {
+    flex: 0 1 190px;
   }
 
   /* Playing a game: big play area on the left, controls on the right */
@@ -7544,55 +7551,6 @@ body.is-workspace #root {
 }
 
 /* ==========================================================================
-   Workspace: theme switch
-   ========================================================================== */
-.ws-theme {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 2px;
-  margin-bottom: 6px;
-  padding: 3px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.ws-theme-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: 30px;
-  border: none;
-  border-radius: 8px;
-  background: none;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ws-side-ink);
-  cursor: pointer;
-}
-
-.ws-theme-btn[aria-checked="true"] {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-
-@media (max-width: 899px) {
-  .ws-theme {
-    margin: 0 6px 0 0;
-  }
-
-  .ws-theme-btn span {
-    display: none;
-  }
-
-  .ws-theme-btn {
-    width: 30px;
-  }
-}
-
-/* ==========================================================================
    Workspace motion
    Short and purposeful, as dashboard guidelines recommend: feedback in
    ~90-120ms, indicators and view changes in ~200-260ms, ease-out curves,
@@ -7618,7 +7576,7 @@ body.is-workspace #root {
     transform 90ms var(--ease-out);
 }
 
-.ws :is(.btn, .mp-pill, .mp-round, .ws-theme-btn, .im-send, .ws-chat-profile, .chip-btn, .icon-btn, .plan-stepper button):active:not(:disabled) {
+.ws :is(.btn, .mp-pill, .mp-round, .im-send, .ws-chat-profile, .chip-btn, .icon-btn, .plan-stepper button):active:not(:disabled) {
   transform: scale(0.96);
 }
 
@@ -7831,4 +7789,49 @@ body.is-workspace #root {
   .ws :is(button, a, .btn):active {
     transform: none !important;
   }
+}
+
+/* Clinic: notifications and install buttons in the sidebar */
+.ws-notify--on {
+  color: #fff;
+}
+
+.ws-notify--on svg {
+  color: #7ee2a8;
+}
+
+.ws-nav-item:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.ws-notify-help {
+  margin: 0 12px 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ws-side-ink);
+  opacity: 0.8;
+}
+
+/* The AirGrip Clinic logo (white tile) in the sidebar and top bar */
+.ws-brand-logo {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.ws-brand-logo--small {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+.auth-logo.auth-logo--clinic {
+  width: 112px;
+  height: 112px;
+  border-radius: 26px;
+  background: #fff;
 }

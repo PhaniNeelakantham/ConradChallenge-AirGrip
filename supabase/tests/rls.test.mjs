@@ -12,7 +12,7 @@ const migration = readdirSync(dir)
   .map((f) => readFileSync(new URL(f, dir), "utf8"))
   .join("\n");
 await db.exec(`
-create role anon nologin; create role authenticated nologin;
+create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
 create schema auth; create table auth.users(id uuid primary key);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true),'')::uuid $$;
 create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true),''),'{}')::jsonb $$;
@@ -107,6 +107,17 @@ ok(readByStaff === 1, "a therapist marks the resident's message read (not their 
 const [{ mark_messages_read: readByDevice }] = await as("d1", "select mark_messages_read($1)", [pa.id]);
 ok(readByDevice === 1, "the device marks the therapist's message read");
 await throws(() => as("t2", "select mark_messages_read($1)", [pa.id]), "another organization cannot mark A's messages");
+
+// Notification subscriptions
+const ep = "https://push.example.com/abc";
+await as("t1", "select save_push_subscription($1, 'k', 'a', $2, 'Laptop')", [ep, orgA]);
+ok((await as("t1", "select * from push_subscriptions")).length === 1, "a therapist saves a notification subscription");
+ok((await as("t3", "select * from push_subscriptions")).length === 0, "colleagues can't see each other's subscriptions");
+await throws(() => as("d1", "select save_push_subscription('https://push.example.com/d', 'k', 'a', $1)", [orgA]), "a device can't subscribe to therapist notifications");
+await throws(() => as("t2", "select save_push_subscription('https://push.example.com/x', 'k', 'a', $1)", [orgA]), "another organization can't subscribe to A's notifications");
+await throws(() => as("t1", "insert into push_subscriptions (endpoint, user_id, org_id, p256dh, auth) values ('https://push.example.com/y', $1, $2, 'k', 'a')", [U.t3, orgA]), "nobody inserts subscriptions directly (or for someone else)");
+await throws(() => as("t1", "update messages set notified_at = now()"), "the app can't mark messages as notified");
+ok((await as("t1", "delete from push_subscriptions where endpoint = $1 returning endpoint", [ep])).length === 1, "a therapist removes their subscription");
 
 await as("t1", "update devices set revoked_at = now() where org_id = $1", [orgA]);
 ok((await as("d1", "select * from patients")).length === 0, "an unpaired tablet sees nothing");

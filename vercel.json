@@ -1,3 +1,10 @@
 {
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/therapist", "destination": "/therapist.html" },
+    { "source": "/therapist/(.*)", "destination": "/therapist.html" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    { "source": "/therapist-sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+  ]
 }

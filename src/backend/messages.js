@@ -102,3 +102,20 @@ export function remoteMessaging(client, orgId, myId) {
     watch: (onChange) => watchMessages(client, orgId, onChange),
   };
 }
+
+// After a resident's message: ask the server to notify the facility's
+// therapists. Best effort; the message itself is already saved.
+export async function notifyTherapists(client, messageId) {
+  try {
+    const { data } = await client.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) return;
+    await fetch("/api/notify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ messageId }),
+    });
+  } catch {
+    // Offline or not set up: therapists still see it in the Clinic
+  }
+}

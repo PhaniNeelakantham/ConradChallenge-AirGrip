@@ -1,20 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSlidingIndicator } from "../hooks/useSlidingIndicator";
-import { setWorkspaceTheme, useWorkspaceTheme } from "../data/workspaceTheme";
 import {
   AlertTriangle,
   ArrowLeft,
   Building2,
   CloudOff,
   FlaskConical,
+  Bell,
+  BellOff,
+  Download,
   LogOut,
-  Monitor,
-  Moon,
-  Sun,
   MessageSquare,
   Plus,
   RefreshCw,
-  Stethoscope,
   Users,
 } from "lucide-react";
 import { getPlan, savePlan, useClinicVersion } from "../data/clinic";
@@ -35,6 +33,58 @@ import FacilityPanel from "./FacilityPanel";
 import PatientDetail from "./PatientDetail";
 import StaffThread from "./StaffThread";
 import MessagesPage from "./MessagesPage";
+import {
+  disableNotifications,
+  enableNotifications,
+  useNotificationState,
+  useOpenFromNotification,
+} from "./notifications";
+
+// /therapist?view=messages&patient=<id>: where a tapped notification leads
+function readLink(url) {
+  const view = url.searchParams.get("view");
+  return view ? { view, patient: url.searchParams.get("patient"), n: Date.now() } : null;
+}
+
+// Chrome and Edge offer "Install app"; keep the offer for our own button
+function useInstallOffer() {
+  const [offer, setOffer] = useState(null);
+  useEffect(() => {
+    const onOffer = (e) => {
+      e.preventDefault();
+      setOffer(e);
+    };
+    const onInstalled = () => setOffer(null);
+    window.addEventListener("beforeinstallprompt", onOffer);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onOffer);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+  return offer
+    ? async () => {
+        await offer.prompt();
+        setOffer(null);
+      }
+    : null;
+}
+
+const NOTIFY_LABEL = {
+  checking: "Notifications",
+  on: "Notifications on",
+  off: "Turn on notifications",
+  blocked: "Notifications blocked",
+  "install-first": "Add to Home Screen for alerts",
+  unsupported: "No notifications here",
+};
+const NOTIFY_HELP = {
+  on: "You'll get an alert when a resident writes. Click to turn off.",
+  off: "Get an alert on this device when a resident writes.",
+  blocked: "Allow notifications for this site in your browser settings, then reload.",
+  "install-first": "On iPhone and iPad: Share, then Add to Home Screen, and open AirGrip Clinic from there.",
+  unsupported: "This browser can't show notifications.",
+};
 
 // The therapist workspace, at /therapist. Its own app shell, separate from the
 // patient app: a sidebar for multi-patient work, cooler colours, and a
@@ -204,8 +254,23 @@ export default function TherapistWorkspace() {
   const org = staff.memberships.find((m) => m.orgId === staff.orgId) ?? null;
   const signedIn = remote && staff.user && org && !staff.recovering;
   const [unlocked, setUnlocked] = useState(false); // PIN mode only
-  const [view, setView] = useState("caseload");
-  const theme = useWorkspaceTheme();
+  // Opened from a notification? Start on that conversation
+  const [link, setLink] = useState(() => readLink(new URL(window.location.href)));
+  const [view, setView] = useState(() => (link?.view === "messages" ? "messages" : "caseload"));
+  useEffect(() => {
+    if (window.location.search) window.history.replaceState(null, "", "/therapist");
+  }, []);
+  useOpenFromNotification(
+    useCallback((url) => {
+      const next = readLink(url);
+      if (!next) return;
+      setLink(next);
+      setView(next.view);
+    }, []),
+  );
+  const [notify, refreshNotify] = useNotificationState();
+  const [notifyBusy, setNotifyBusy] = useState(false);
+  const install = useInstallOffer();
   const { containerRef: navRef, indicatorRef: navIndicatorRef } = useSlidingIndicator();
   const [selectedId, setSelectedId] = useState(() =>
     window.matchMedia("(min-width: 900px)").matches ? "first" : null,
@@ -223,7 +288,7 @@ export default function TherapistWorkspace() {
   const inbox = useInbox(api);
 
   useEffect(() => {
-    document.title = "AirGrip · Clinician workspace";
+    document.title = "AirGrip Clinic";
     document.body.classList.add("is-workspace");
     return () => {
       document.title = "AirGrip";
@@ -323,6 +388,8 @@ export default function TherapistWorkspace() {
   } else if (view === "messages" && api) {
     main = (
       <MessagesPage
+        key={link?.n ?? "messages"}
+        initialOpenId={link?.patient ?? null}
         api={api}
         summaries={summaries}
         threads={inbox.threads}
@@ -412,9 +479,7 @@ export default function TherapistWorkspace() {
       {!gated && (
         <nav className="ws-side no-print" aria-label="Workspace">
           <div className="ws-brand">
-            <span className="ws-brand-icon" aria-hidden="true">
-              <Stethoscope size={20} />
-            </span>
+            <img className="ws-brand-logo" src="/clinic-logo-96.png" alt="" aria-hidden="true" />
             <span>
               <strong>AirGrip</strong>
               <span className="ws-badge">Clinician workspace</span>
@@ -450,25 +515,38 @@ export default function TherapistWorkspace() {
             )}
           </div>
           <div className="ws-side-foot">
-            <div className="ws-theme" role="radiogroup" aria-label="Theme">
-              {[
-                { id: "light", label: "Light", icon: Sun },
-                { id: "dark", label: "Dark", icon: Moon },
-                { id: "system", label: "System", icon: Monitor },
-              ].map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  role="radio"
-                  aria-checked={theme === id}
-                  className="ws-theme-btn"
-                  onClick={() => setWorkspaceTheme(id)}
-                  title={`${label} theme`}
-                >
-                  <Icon size={15} aria-hidden="true" />
-                  <span>{label}</span>
-                </button>
-              ))}
-            </div>
+            {install && (
+              <button className="ws-nav-item" onClick={install}>
+                <Download size={19} aria-hidden="true" />
+                <span>Install AirGrip Clinic</span>
+              </button>
+            )}
+            {signedIn && (
+              <button
+                className={`ws-nav-item ws-notify ws-notify--${notify}`}
+                aria-pressed={notify === "on"}
+                disabled={notifyBusy || ["checking", "blocked", "unsupported", "install-first"].includes(notify)}
+                title={NOTIFY_HELP[notify]}
+                onClick={async () => {
+                  setNotifyBusy(true);
+                  try {
+                    if (notify === "on") await disableNotifications();
+                    else await enableNotifications(org.orgId);
+                  } catch {
+                    // Dismissed or blocked: the state below says which
+                  } finally {
+                    setNotifyBusy(false);
+                    refreshNotify();
+                  }
+                }}
+              >
+                {notify === "on" ? <Bell size={19} aria-hidden="true" /> : <BellOff size={19} aria-hidden="true" />}
+                <span>{NOTIFY_LABEL[notify]}</span>
+              </button>
+            )}
+            {signedIn && ["blocked", "install-first"].includes(notify) && (
+              <p className="ws-notify-help">{NOTIFY_HELP[notify]}</p>
+            )}
             <button
               className="ws-nav-item"
               aria-pressed={sample}
@@ -496,9 +574,7 @@ export default function TherapistWorkspace() {
       )}
       {gated && (
         <header className="ws-gate-bar no-print">
-          <span className="ws-brand-icon" aria-hidden="true">
-            <Stethoscope size={18} />
-          </span>
+          <img className="ws-brand-logo ws-brand-logo--small" src="/clinic-logo-96.png" alt="" aria-hidden="true" />
           <strong>AirGrip</strong>
           <span className="ws-badge">Clinician workspace</span>
           <a className="ws-gate-back" href="/" onClick={leave}>

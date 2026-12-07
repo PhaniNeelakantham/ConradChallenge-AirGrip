@@ -23,12 +23,24 @@ const TABS = [
 ];
 
 // The therapist's inbox: conversations on the left, one conversation on the right
-export default function MessagesPage({ api, summaries, threads, onChange, onViewProgress, refreshing, onRefresh }) {
+// initialOpenId: open this conversation first (e.g. from a tapped notification)
+export default function MessagesPage({
+  api,
+  summaries,
+  threads,
+  onChange,
+  onViewProgress,
+  refreshing,
+  onRefresh,
+  initialOpenId = null,
+}) {
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState("all");
   const [unreadOnly, setUnreadOnly] = useState(false);
   const { containerRef: tabListRef, indicatorRef: tabLineRef } = useSlidingIndicator();
-  const [openId, setOpenId] = useState(() => (window.matchMedia("(min-width: 900px)").matches ? "first" : null));
+  const [openId, setOpenId] = useState(
+    () => initialOpenId ?? (window.matchMedia("(min-width: 900px)").matches ? "first" : null),
+  );
 
   const byPatient = new Map(threads.map((t) => [t.patientId, t]));
   const needsReply = threads.filter((t) => !t.last.fromStaff).length;

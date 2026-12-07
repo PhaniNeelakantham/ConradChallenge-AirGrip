@@ -3,7 +3,7 @@ import { CloudOff, MessageCircle } from "lucide-react";
 import { ImComposer, ImThread } from "../components/ImThread";
 import { deviceClient } from "../backend/client";
 import { useSync } from "../backend/sync";
-import { loadThread, markThreadRead, sendMessage, watchMessages } from "../backend/messages";
+import { loadThread, markThreadRead, notifyTherapists, sendMessage, watchMessages } from "../backend/messages";
 import { refreshInbox } from "../backend/residentInbox";
 import { useProfiles } from "../data/profiles";
 
@@ -47,6 +47,7 @@ export default function Messages() {
     setError("");
     try {
       const m = await sendMessage(deviceClient, device.orgId, patientId, text);
+      notifyTherapists(deviceClient, m.id);
       setMessages((list) => (list?.some((x) => x.id === m.id) ? list : [...(list ?? []), m]));
       setDraft("");
     } catch (e) {

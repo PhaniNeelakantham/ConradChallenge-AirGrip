@@ -129,7 +129,7 @@ function SignIn({ onLocalOnly, onSample }) {
 
   return (
     <form className="auth-card auth-card--signin" onSubmit={submit}>
-      <img className="auth-logo" src="/favicon.svg" alt="" aria-hidden="true" />
+      <img className="auth-logo auth-logo--clinic" src="/clinic-192x192.png" alt="AirGrip Clinic" />
       <h1 className="auth-title">{title}</h1>
       <p className="auth-switch">
         {mode === "in" ? (
