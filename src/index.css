@@ -4318,16 +4318,19 @@ button.game-card:hover {
   }
 
   /* The tabs share the rail's height: big, easy targets instead of empty space */
+  /* The tabs share the rail's height evenly: equal space above, between and
+     below them, whether there are three tabs or four (with Messages) */
   .nav-tabs {
     flex: 1;
     min-height: 0;
     flex-direction: column;
-    gap: 8px;
+    justify-content: space-evenly;
+    gap: 0;
   }
 
   .nav-tabs .nav-item {
-    flex: 1 1 0;
-    max-height: 168px;
+    flex: 0 1 clamp(84px, 17svh, 150px);
+    min-height: 64px;
     gap: 8px;
     font-size: 15px;
   }
@@ -4580,6 +4583,8 @@ button.game-card:hover {
   }
 
   .nav-tabs .nav-item {
+    flex-basis: clamp(56px, 18svh, 84px);
+    min-height: 52px;
     font-size: 13px;
   }
 
@@ -7834,4 +7839,11 @@ body.is-workspace #root {
   height: 112px;
   border-radius: 26px;
   background: #fff;
+}
+
+/* Sidebar buttons stay on one line */
+.ws-nav-item span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }

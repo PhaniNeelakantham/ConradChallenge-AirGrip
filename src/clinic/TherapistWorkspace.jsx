@@ -557,7 +557,7 @@ export default function TherapistWorkspace() {
               }}
             >
               <FlaskConical size={19} aria-hidden="true" />
-              <span>{sample ? "Leave sample caseload" : "Sample caseload"}</span>
+              <span>{sample ? "Exit sample caseload" : "Sample caseload"}</span>
             </button>
             {signedIn && (
               <button className="ws-nav-item" onClick={signOut}>
