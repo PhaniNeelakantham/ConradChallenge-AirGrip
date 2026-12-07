@@ -4318,18 +4318,17 @@ button.game-card:hover {
   }
 
   /* The tabs share the rail's height: big, easy targets instead of empty space */
-  /* The tabs share the rail's height evenly: equal space above, between and
-     below them, whether there are three tabs or four (with Messages) */
+  /* Each tab fills an equal share of the rail's height: three tabs split it
+     in three, four (with Messages) in four */
   .nav-tabs {
     flex: 1;
     min-height: 0;
     flex-direction: column;
-    justify-content: space-evenly;
-    gap: 0;
+    gap: 8px;
   }
 
   .nav-tabs .nav-item {
-    flex: 0 1 clamp(84px, 17svh, 150px);
+    flex: 1 1 0;
     min-height: 64px;
     gap: 8px;
     font-size: 15px;
@@ -4583,7 +4582,6 @@ button.game-card:hover {
   }
 
   .nav-tabs .nav-item {
-    flex-basis: clamp(56px, 18svh, 84px);
     min-height: 52px;
     font-size: 13px;
   }
