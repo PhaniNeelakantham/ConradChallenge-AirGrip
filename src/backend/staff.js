@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { friendlyError, staffClient } from "./client";
+import { friendlyError, liveChannel, staffClient } from "./client";
 import { cleanPlan } from "../data/clinic";
 import { patientToProfile, planToRow, profileToPatient, rowToPlan, rowToSession } from "./mappers";
 
@@ -221,13 +221,11 @@ export async function addPatient(orgId, fields) {
 
 // New sessions as residents play, on any of the facility's tablets
 export function watchSessions(orgId, onSession) {
-  const channel = staffClient
-    .channel(`sessions-${orgId}`)
-    .on(
+  return liveChannel(staffClient, `sessions-${orgId}`, (channel) =>
+    channel.on(
       "postgres_changes",
       { event: "INSERT", schema: "public", table: "sessions", filter: `org_id=eq.${orgId}` },
       (payload) => onSession(rowToSession(payload.new))
     )
-    .subscribe();
-  return () => staffClient.removeChannel(channel);
+  );
 }

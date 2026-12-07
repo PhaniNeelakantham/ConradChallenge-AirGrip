@@ -65,8 +65,9 @@
   --fish-shadow: rgba(8, 52, 110, 0.38);
 }
 
+/* Dark: follows the device unless a screen picks a theme (data-theme on <html>) */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
 
     --bg: #0d0f1c;
@@ -123,4 +124,62 @@
     --shore-edge: #3fa52a;
     --fish-shadow: rgba(4, 30, 72, 0.5);
   }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0d0f1c;
+  --surface: #171a2c;
+  --surface-2: #20243a;
+  --border: rgba(255, 255, 255, 0.07);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-lift: 0 14px 34px rgba(0, 0, 0, 0.45);
+
+  --ink: #f3f4fa;
+  --ink-2: #b9bcd1;
+  --ink-3: #8b8fa8;
+
+  --primary: #5563e8;
+  --on-primary: #ffffff;
+  --primary-text: #9aa5ff;
+  --focus: #9aa5ff;
+
+  --hero-from: #232e78;
+  --hero-to: #3a4bc0;
+
+  --teal: #11a39a;
+  --on-teal: #ffffff;
+
+  --tint-lavender: #262249;
+  --icon-lavender: #b3a8ff;
+  --tint-mint: #15332b;
+  --icon-mint: #62d6a6;
+  --tint-peach: #3a2519;
+  --icon-peach: #ff9f6e;
+  --tint-sky: #172a45;
+  --icon-sky: #82b6ff;
+  --tint-butter: #372e12;
+  --icon-butter: #f0c24d;
+
+  --good: #5bd98b;
+  --good-bg: rgba(91, 217, 139, 0.14);
+  --bad: #ff9a7a;
+  --bad-bg: rgba(255, 154, 122, 0.14);
+
+  --bubble-shine: rgba(255, 255, 255, 0.28);
+
+  --gridline: #262a40;
+  --axis: #3a3f58;
+
+  --desk-base: #0a0b16;
+  --desk-a: #1a1f48;
+  --desk-b: #0f2e2c;
+
+  --water-top: #36b8f0;
+  --water-bottom: #1173c9;
+  --water-ripple: rgba(255, 255, 255, 0.5);
+  --shore: #5cc23d;
+  --shore-edge: #3fa52a;
+  --fish-shadow: rgba(4, 30, 72, 0.5);
 }

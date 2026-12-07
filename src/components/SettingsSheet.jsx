@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useScrollLock } from "../hooks/useScrollLock";
 import { createPortal } from "react-dom";
-import { Check, Hand, ScanLine, X } from "lucide-react";
+import { Check, ChevronRight, Hand, ScanLine, Stethoscope, X } from "lucide-react";
 import { setHand, useHand } from "../data/hand";
 import { useBaseline } from "../data/baseline";
 import { useGuest } from "../data/guest";
@@ -10,7 +10,6 @@ import { useProfiles } from "../data/profiles";
 import Avatar from "../profiles/Avatar";
 import FacilityConnect from "./FacilityConnect";
 import { backendEnabled } from "../backend/client";
-import { setTherapistButtonShown, useTherapistButton } from "../data/therapistButton";
 
 const HANDS = [
   { id: "left", label: "Left hand" },
@@ -18,13 +17,12 @@ const HANDS = [
 ];
 
 // Settings sheet: profile, hand, Developer mode
-export default function SettingsSheet({ demoMode, onDemoModeChange, onOpenClinic, onClose, onOpenBaseline, onSwitchPerson, onEditProfile }) {
+export default function SettingsSheet({ demoMode, onDemoModeChange, onClose, onOpenBaseline, onSwitchPerson, onEditProfile }) {
   const { active } = useProfiles();
   const hand = useHand();
   const baseline = useBaseline(demoMode);
   const guest = useGuest();
   const devMode = useDevMode();
-  const therapistButton = useTherapistButton();
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
@@ -118,34 +116,6 @@ export default function SettingsSheet({ demoMode, onDemoModeChange, onOpenClinic
 
 
         <div className="sheet-divider" />
-        {therapistButton.canHide && (
-          <label className="switch-row sheet-switch">
-            <span>
-              <strong>Therapist button</strong>
-              <small className="sheet-switch-note">Turn off if you use AirGrip on your own.</small>
-            </span>
-            <button
-              className="switch"
-              role="switch"
-              aria-label="Therapist button"
-              aria-checked={therapistButton.shown}
-              onClick={() => setTherapistButtonShown(!therapistButton.shown)}
-            />
-          </label>
-        )}
-        {/* Hidden from the nav, but a therapist can still get in */}
-        {!therapistButton.shown && onOpenClinic && (
-          <button
-            type="button"
-            className="link-btn sheet-clinic-link"
-            onClick={() => {
-              onClose();
-              onOpenClinic();
-            }}
-          >
-            Open the therapist dashboard
-          </button>
-        )}
         {onDemoModeChange && (
           <label className="switch-row sheet-switch">
             <span>
@@ -168,14 +138,19 @@ export default function SettingsSheet({ demoMode, onDemoModeChange, onOpenClinic
           <button className="switch" role="switch" aria-label="Developer mode" aria-checked={devMode} onClick={() => setDevMode(!devMode)} />
         </label>
 
-        {/* Set up once by staff, so it sits apart at the bottom */}
-        {backendEnabled && !guest && !demoMode && (
+        {/* For staff, so it sits apart at the bottom. The therapist workspace
+            is its own app at /therapist; patients never see it in their nav. */}
+        {!guest && (
           <section className="sheet-section" aria-labelledby="facility-heading">
             <div className="sheet-divider" />
             <h3 id="facility-heading" className="sheet-section-title">
               For facilities
             </h3>
-            <FacilityConnect />
+            {backendEnabled && !demoMode && <FacilityConnect />}
+            <a className="sheet-workspace-link" href="/therapist">
+              <Stethoscope size={18} aria-hidden="true" /> Therapist workspace
+              <ChevronRight size={18} aria-hidden="true" />
+            </a>
           </section>
         )}
       </div>

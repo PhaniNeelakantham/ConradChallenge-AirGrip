@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useAirGripSensor } from "./ble/useAirGripSensor";
 import { mockSessions } from "./data/mockSessions";
 import { useSavedSessions } from "./data/sessionStore";
@@ -22,9 +22,9 @@ import WhoIsPlaying from "./profiles/WhoIsPlaying";
 import ProfileForm from "./profiles/ProfileForm";
 import { getGuest } from "./data/guest";
 import { getDevMode } from "./data/devMode";
-import TherapistDashboard from "./clinic/TherapistDashboard";
-import { arrivedFromEmailLink } from "./backend/client";
-import { startSync } from "./backend/sync";
+import Messages from "./screens/Messages";
+import { startSync, useSync } from "./backend/sync";
+import { syncInbox } from "./backend/residentInbox";
 
 const TRANSPORT_KEY = "airgrip.transport";
 
@@ -33,6 +33,7 @@ const TRANSPORT_KEY = "airgrip.transport";
 ensureProfile();
 // A tablet paired with a facility keeps syncing in the background
 startSync();
+syncInbox();
 
 // "ble", "usb", or "phone"
 function loadTransport() {
@@ -99,9 +100,13 @@ function App() {
   };
 
   const [playing, setPlaying] = useState(null);
-  // Back from a sign-up or password email: carry on in the dashboard
-  const [clinicOpen, setClinicOpen] = useState(arrivedFromEmailLink);
-  const closeClinic = useCallback(() => setClinicOpen(false), []);
+  // Messages follow pairing: a device that joins or leaves a facility
+  const { device } = useSync();
+  useEffect(() => {
+    syncInbox();
+  }, [device]);
+  const showMessages = Boolean(device) && !demoMode;
+  const shownTab = tab === "messages" && !showMessages ? "home" : tab;
   const leaveGame = useCallback(() => {
     setPlaying(null);
     setTab("games");
@@ -305,8 +310,8 @@ function App() {
 
   return (
     <>
-      <main key={tab} className={`screen screen--tabs screen--${tab}`}>
-        {tab === "home" && (
+      <main key={shownTab} className={`screen screen--tabs screen--${shownTab}`}>
+        {shownTab === "home" && (
           <Home
             sessions={sessions}
             onNavigate={navigate}
@@ -315,13 +320,12 @@ function App() {
             onEditProfile={() => setPeople({ view: "edit" })}
             onSetupProfile={() => setPeople({ view: "setup" })}
             onDemoModeChange={changeDemoMode}
-            onOpenClinic={() => setClinicOpen(true)}
             onOpenBaseline={openBaseline}
             connectionState={sensor.connectionState}
             demoMode={demoMode}
           />
         )}
-        {tab === "games" && (
+        {shownTab === "games" && (
           <GameMenu
             phoneMode={phoneMode}
             sensor={sensor}
@@ -335,12 +339,12 @@ function App() {
             }}
           />
         )}
-        {tab === "progress" && (
+        {shownTab === "messages" && showMessages && <Messages />}
+        {shownTab === "progress" && (
           <ProgressTracker sessions={sessions} demoMode={demoMode} onNavigate={navigate} />
         )}
       </main>
-      <BottomNav tab={tab} onChange={navigate} onOpenClinic={() => setClinicOpen(true)} />
-      {clinicOpen && <TherapistDashboard demoMode={demoMode} savedSessions={savedSessions} onClose={closeClinic} />}
+      <BottomNav tab={shownTab} onChange={navigate} demoMode={demoMode} />
     </>
   );
 }

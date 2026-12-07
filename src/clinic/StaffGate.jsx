@@ -81,7 +81,7 @@ function Submit({ busy, children }) {
   );
 }
 
-function SignIn({ onLocalOnly }) {
+function SignIn({ onLocalOnly, onSample }) {
   const [mode, setMode] = useState("in"); // in | up | reset
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -190,14 +190,23 @@ function SignIn({ onLocalOnly }) {
         {mode === "up" ? "Create account" : mode === "reset" ? "Send the link" : "Sign in"}
       </button>
 
-      {onLocalOnly && mode === "in" && (
+      {(onLocalOnly || onSample) && mode === "in" && (
         <>
           <div className="auth-or" role="presentation">
             <span>OR</span>
           </div>
-          <button type="button" className="link-btn auth-link" onClick={onLocalOnly}>
-            Use without an account (PIN, this device only)
-          </button>
+          <div className="auth-alts">
+            {onSample && (
+              <button type="button" className="link-btn auth-link" onClick={onSample}>
+                Explore a sample caseload
+              </button>
+            )}
+            {onLocalOnly && (
+              <button type="button" className="link-btn auth-link" onClick={onLocalOnly}>
+                Use without an account (PIN, this device only)
+              </button>
+            )}
+          </div>
         </>
       )}
     </form>
@@ -280,7 +289,7 @@ function NoOrganization({ user }) {
 }
 
 // Everything between opening the dashboard and seeing the caseload
-export default function StaffGate({ onLocalOnly }) {
+export default function StaffGate({ onLocalOnly, onSample }) {
   const staff = useStaff();
   let content;
   if (!staff.ready) {
@@ -290,7 +299,7 @@ export default function StaffGate({ onLocalOnly }) {
       </div>
     );
   } else if (staff.recovering && staff.user) content = <NewPassword />;
-  else if (!staff.user) content = <SignIn onLocalOnly={onLocalOnly} />;
+  else if (!staff.user) content = <SignIn onLocalOnly={onLocalOnly} onSample={onSample} />;
   else if (staff.loadError)
     content = (
       <div className="auth-card">

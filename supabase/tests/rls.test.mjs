@@ -90,6 +90,24 @@ for (let i = 0; i < 9; i++) await as("d2", "select redeem_join_code('000000')");
 const [{ redeem_join_code: tooMany }] = await as("d2", "select redeem_join_code('000000')");
 ok(/Too many/.test(tooMany.error), "guessing codes is throttled");
 
+// Messages
+await as("d1", "insert into messages (org_id, patient_id, body, from_staff) values ($1, $2, 'My wrist feels better', true)", [orgB, pa.id]);
+const [m1] = await db.query("select org_id, from_staff, sender_name from messages where body = 'My wrist feels better'").then((x) => x.rows);
+ok(m1.org_id === orgA && m1.from_staff === false, "a device always writes as the resident, in the patient's org");
+await as("t1", "insert into messages (org_id, patient_id, body) values ($1, $2, 'Great, keep going!')", [orgA, pa.id]);
+const [m2] = await db.query("select from_staff, sender_name from messages where body = 'Great, keep going!'").then((x) => x.rows);
+ok(m2.from_staff === true && m2.sender_name === "Dr. A", "staff messages are marked as staff, with their name");
+ok((await as("d1", "select * from messages where patient_id = $1", [pa.id])).length === 2, "the device sees the resident's thread");
+ok((await as("t2", "select * from messages")).length === 0, "another organization sees no messages");
+await throws(() => as("t2", "insert into messages (org_id, patient_id, body) values ($1, $2, 'hi')", [orgB, pa.id]), "another organization cannot message A's patient");
+await throws(() => as("d1", "insert into messages (org_id, patient_id, body) values ($1, $2, '   ')", [orgA, pa.id]), "empty messages are refused");
+await throws(() => as("d1", "update messages set body = 'edited'"), "messages cannot be edited");
+const [{ mark_messages_read: readByStaff }] = await as("t1", "select mark_messages_read($1)", [pa.id]);
+ok(readByStaff === 1, "a therapist marks the resident's message read (not their own)");
+const [{ mark_messages_read: readByDevice }] = await as("d1", "select mark_messages_read($1)", [pa.id]);
+ok(readByDevice === 1, "the device marks the therapist's message read");
+await throws(() => as("t2", "select mark_messages_read($1)", [pa.id]), "another organization cannot mark A's messages");
+
 await as("t1", "update devices set revoked_at = now() where org_id = $1", [orgA]);
 ok((await as("d1", "select * from patients")).length === 0, "an unpaired tablet sees nothing");
 ok((await as("d1", "select device_checkin()"))[0].device_checkin === null, "unpaired tablet check-in says so");

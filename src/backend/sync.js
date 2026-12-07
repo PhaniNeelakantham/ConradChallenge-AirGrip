@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { deviceClient, friendlyError } from "./client";
+import { deviceClient, friendlyError, liveChannel } from "./client";
 import { on } from "./events";
 import { uuid } from "./ids";
 import { baselineToRow, profileToPatient, rowToPlan, rowToSession, sessionToRow } from "./mappers";
@@ -129,7 +129,7 @@ let running = null;
 let again = false;
 let timer = null;
 let debounce = null;
-let channel = null;
+let stopChannel = null;
 
 export function schedule(delay = 1500) {
   if (!device) return;
@@ -333,11 +333,11 @@ export function startSync() {
   window.addEventListener("offline", onOffline);
   document.addEventListener("visibilitychange", onVisible);
   // A therapist's change shows up right away
-  channel = deviceClient
-    .channel("device")
-    .on("postgres_changes", { event: "*", schema: "public", table: "plans" }, () => schedule(300))
-    .on("postgres_changes", { event: "*", schema: "public", table: "patients" }, () => schedule(300))
-    .subscribe();
+  stopChannel = liveChannel(deviceClient, "device", (channel) =>
+    channel
+      .on("postgres_changes", { event: "*", schema: "public", table: "plans" }, () => schedule(300))
+      .on("postgres_changes", { event: "*", schema: "public", table: "patients" }, () => schedule(300))
+  );
   syncNow();
 }
 
@@ -348,6 +348,6 @@ function stopSync() {
   window.removeEventListener("online", onOnline);
   window.removeEventListener("offline", onOffline);
   document.removeEventListener("visibilitychange", onVisible);
-  if (channel) deviceClient.removeChannel(channel);
-  channel = null;
+  stopChannel?.();
+  stopChannel = null;
 }

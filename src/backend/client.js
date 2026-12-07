@@ -37,3 +37,20 @@ export function friendlyError(error) {
   if (/Anonymous sign-ins are disabled/i.test(msg)) return "Device pairing is switched off on the server (anonymous sign-ins).";
   return msg;
 }
+
+// Live updates obey the access rules, so a channel must join with the user's
+// sign-in, not as a visitor. At startup the saved sign-in loads asynchronously:
+// wait for it, then subscribe. Returns a function that unsubscribes.
+export function liveChannel(client, name, setup) {
+  let channel = null;
+  let stopped = false;
+  client.auth.getSession().then(({ data }) => {
+    if (stopped) return;
+    if (data.session) client.realtime.setAuth(data.session.access_token);
+    channel = setup(client.channel(`${name}-${Math.random().toString(36).slice(2, 8)}`)).subscribe();
+  });
+  return () => {
+    stopped = true;
+    if (channel) client.removeChannel(channel);
+  };
+}

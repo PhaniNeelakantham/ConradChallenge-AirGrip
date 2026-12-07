@@ -1,5 +1,7 @@
-import { Gamepad2, House, Stethoscope, TrendingUp } from "lucide-react";
-import { useTherapistButton } from "../data/therapistButton";
+import { Gamepad2, House, MessageCircle, TrendingUp } from "lucide-react";
+import { useSync } from "../backend/sync";
+import { useUnreadCounts } from "../backend/residentInbox";
+import { useProfiles } from "../data/profiles";
 
 const ITEMS = [
   { id: "home", label: "Home", icon: House },
@@ -7,33 +9,39 @@ const ITEMS = [
   { id: "progress", label: "Progress", icon: TrendingUp },
 ];
 
-// Main navigation: a bar along the bottom in portrait, a rail down the left in
-// landscape. The therapist dashboard sits apart from the patient's own tabs.
-export default function BottomNav({ tab, onChange, onOpenClinic }) {
-  const { shown } = useTherapistButton();
+// The patient's navigation: a bar along the bottom in portrait, a rail down the
+// left in landscape. Therapist tools live in their own workspace (/therapist).
+// Messages appears on a facility device, where residents have a therapist to talk to.
+export default function BottomNav({ tab, onChange, demoMode }) {
+  const { device } = useSync();
+  const { active } = useProfiles();
+  const unread = useUnreadCounts()[active?.patientId] ?? 0;
+  const items = device && !demoMode ? [...ITEMS, { id: "messages", label: "Messages", icon: MessageCircle }] : ITEMS;
+
   return (
     <nav className="bottom-nav" aria-label="Main">
       {/* Only shown when the nav becomes a side rail (landscape) */}
       <img className="nav-brand" src="/favicon.svg" alt="" aria-hidden="true" />
       <div className="nav-tabs">
-        {ITEMS.map(({ id, label, icon: Icon }) => (
+        {items.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             className="nav-item"
             aria-current={tab === id ? "page" : undefined}
             onClick={() => onChange(id)}
           >
-            <Icon size={22} strokeWidth={2.2} aria-hidden="true" />
+            <span className="nav-icon">
+              <Icon size={22} strokeWidth={2.2} aria-hidden="true" />
+              {id === "messages" && unread > 0 && (
+                <span className="nav-badge" aria-label={`${unread} unread`}>
+                  {unread > 9 ? "9+" : unread}
+                </span>
+              )}
+            </span>
             {label}
           </button>
         ))}
       </div>
-      {onOpenClinic && shown && (
-        <button className="nav-item nav-clinic" onClick={onOpenClinic} aria-label="Therapist dashboard">
-          <Stethoscope size={22} strokeWidth={2.2} aria-hidden="true" />
-          Therapist
-        </button>
-      )}
     </nav>
   );
 }

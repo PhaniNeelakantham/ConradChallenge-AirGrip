@@ -1146,25 +1146,8 @@ p {
   gap: 4px;
 }
 
-.nav-clinic {
-  position: relative;
-  margin-left: 9px;
-  color: var(--icon-lavender);
-}
 
-.nav-clinic::before {
-  content: "";
-  position: absolute;
-  left: -7px;
-  top: 14px;
-  bottom: 14px;
-  width: 1px;
-  background: var(--border);
-}
 
-.nav-clinic:hover {
-  background: var(--tint-lavender);
-}
 
 /* banners & empty states */
 .banner {
@@ -4354,26 +4337,6 @@ button.game-card:hover {
     height: 30px;
   }
 
-  /* Therapist: pinned to the bottom, below a line */
-  .nav-clinic {
-    margin: 14px 0 0;
-    min-height: 84px;
-    background: var(--tint-lavender);
-  }
-
-  .nav-clinic::before {
-    left: 14px;
-    right: 14px;
-    top: -8px;
-    bottom: auto;
-    width: auto;
-    height: 1px;
-  }
-
-  .nav-clinic svg {
-    width: 26px;
-    height: 26px;
-  }
 
   /* Home, Games, Progress: content sits beside the rail */
   .screen--tabs {
@@ -4618,10 +4581,6 @@ button.game-card:hover {
     height: 24px;
   }
 
-  .nav-clinic {
-    min-height: 64px;
-    margin-top: 10px;
-  }
 
   .screen--tabs {
     margin-left: calc(92px + env(safe-area-inset-left));
@@ -4986,11 +4945,11 @@ button.game-card:hover {
 }
 
 /* Phones: list, then one patient */
-.clinic.has-selection .clinic-roster {
+.clinic-body.has-selection .clinic-roster {
   display: none;
 }
 
-.clinic.has-selection .clinic-detail {
+.clinic-body.has-selection .clinic-detail {
   display: block;
 }
 
@@ -5701,8 +5660,9 @@ button.game-card:hover {
     padding-inline: 24px;
   }
 
-  .clinic-back {
-    display: none;
+  .clinic-back,
+  .ws-back {
+    display: none !important;
   }
 
   .clinic-roster {
@@ -5711,7 +5671,7 @@ button.game-card:hover {
     border-right: 1px solid var(--border);
   }
 
-  .clinic.has-selection .clinic-roster {
+  .clinic-body.has-selection .clinic-roster {
     display: block;
   }
 
@@ -5764,13 +5724,14 @@ button.game-card:hover {
 
 /* Printed progress report: just the patient, in ink-friendly colors */
 @media print {
-  body > #root,
   .no-print {
     display: none !important;
   }
 
-  .clinic {
-    position: static;
+  .ws,
+  .ws-main {
+    display: block;
+    height: auto;
     background: #fff;
     color: #000;
   }
@@ -6143,10 +6104,26 @@ button:disabled {
   margin-top: 0;
 }
 
-.sheet-clinic-link {
-  display: block;
-  margin: 2px 0 12px;
+.sheet-workspace-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
   font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.sheet-workspace-link svg:last-child {
+  margin-left: auto;
+}
+
+.sheet-workspace-link:hover {
+  color: var(--ink);
+  background: var(--surface-2);
 }
 
 /* --- Sign in / create account: logo, big welcome, quiet fields, pill button --- */
@@ -6277,7 +6254,7 @@ button:disabled {
     flex: 0 0 clamp(320px, 40%, 640px);
     display: block;
     overflow: hidden;
-    background: #1c1846;
+    background: #0f1b3d;
   }
 
   /* Rings of motion: quarter arcs in AirGrip purple and teal, like a wrist's range */
@@ -6285,7 +6262,7 @@ button:disabled {
     position: absolute;
     inset: 0;
     background-image:
-      radial-gradient(circle at 0 100%, transparent 0 30%, #6d5ef5 30% 44%, transparent 44% 56%, #12b3a5 56% 64%, transparent 64%),
+      radial-gradient(circle at 0 100%, transparent 0 30%, var(--primary) 30% 44%, transparent 44% 56%, #12b3a5 56% 64%, transparent 64%),
       radial-gradient(circle at 100% 0, transparent 0 58%, rgba(255, 255, 255, 0.07) 58% 66%, transparent 66%);
     background-size: 150px 150px;
   }
@@ -6312,5 +6289,1546 @@ button:disabled {
   .auth-art-quote span {
     font-size: 15px;
     color: rgba(255, 255, 255, 0.78);
+  }
+}
+
+/* ==========================================================================
+   Patient: Messages with their therapists
+   ========================================================================== */
+.nav-icon {
+  position: relative;
+  display: inline-grid;
+}
+
+.nav-badge {
+  position: absolute;
+  top: -6px;
+  right: -12px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  background: #e5484d;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.msg {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: calc(100svh - 170px);
+}
+
+.msg-sub {
+  margin-top: 4px;
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+
+
+
+
+
+
+
+
+
+.msg-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--bad);
+}
+
+.msg-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.msg-quick .chip-btn {
+  min-height: 48px;
+  font-size: 16px;
+}
+
+
+
+
+.msg-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--ink-2);
+}
+
+/* ==========================================================================
+   Therapist workspace (/therapist): its own shell and cooler colours
+   ========================================================================== */
+body.is-workspace #root {
+  max-width: none;
+  min-height: 100svh;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.ws {
+  --primary: #2f6fed;
+  --focus: #2f6fed;
+  --icon-lavender: #2f6fed;
+  --tint-lavender: rgba(47, 111, 237, 0.12);
+  --ws-side: #0f172a;
+  --ws-side-ink: #cbd5e1;
+  display: flex;
+  min-height: 100svh;
+  background: var(--bg);
+}
+
+.ws-side {
+  flex: none;
+  width: 248px;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 14px;
+  color: var(--ws-side-ink);
+  background: var(--ws-side);
+}
+
+.ws-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 10px;
+  color: #fff;
+}
+
+.ws-brand > span:last-child {
+  display: grid;
+  line-height: 1.2;
+}
+
+.ws-brand-icon {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: #fff;
+  background: var(--primary);
+}
+
+.ws-badge {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9ec0ff;
+  background: rgba(47, 111, 237, 0.2);
+}
+
+.ws-org {
+  margin: 0 6px 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ws-org--sample {
+  color: #fde68a;
+}
+
+.ws-nav {
+  display: grid;
+  gap: 2px;
+}
+
+.ws-side-foot {
+  margin-top: auto;
+  display: grid;
+  gap: 2px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ws-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  font-size: 15px;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ws-nav-item:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ws-nav-item[aria-current="page"],
+.ws-nav-item[aria-pressed="true"] {
+  color: #fff;
+  background: rgba(47, 111, 237, 0.35);
+}
+
+.ws-pill {
+  margin-left: auto;
+  min-width: 22px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  color: #0f172a;
+  background: #e2e8f0;
+}
+
+.ws-pill--alert {
+  color: #fff;
+  background: #e5484d;
+}
+
+.ws-main {
+  flex: 1;
+  min-width: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ws-page {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 28px 48px;
+}
+
+.ws-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  font-weight: 700;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+/* Gate (sign in): a slim bar on top */
+.ws--gated {
+  flex-direction: column;
+}
+
+.ws-gate-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  color: #fff;
+  background: var(--ws-side);
+}
+
+.ws-gate-bar .ws-badge {
+  margin-top: 0;
+}
+
+.ws-gate-back {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ws-side-ink);
+}
+
+.ws--gated .ws-main {
+  height: auto;
+  flex: 1;
+}
+
+.auth-alts {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+/* Patient detail: Overview / Plan / Messages */
+.ws-subtabs {
+  display: flex;
+  gap: 4px;
+  margin: 16px 0 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ws-subtab {
+  margin-bottom: -1px;
+  padding: 10px 14px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.ws-subtab[aria-selected="true"] {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Phones and narrow windows: the sidebar becomes a top bar */
+@media (max-width: 899px) {
+  .ws {
+    flex-direction: column;
+  }
+
+  .ws-side {
+    width: auto;
+    height: auto;
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 10px 12px;
+  }
+
+  .ws-brand {
+    padding: 0 6px 0 0;
+  }
+
+  .ws-org {
+    display: none;
+  }
+
+  .ws-nav,
+  .ws-side-foot {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .ws-nav {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .ws-side-foot {
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: none;
+  }
+
+  .ws-side-foot .ws-nav-item span {
+    display: none;
+  }
+
+  .ws-main {
+    height: auto;
+    min-height: 0;
+    flex: 1;
+  }
+
+  .ws .clinic-body {
+    min-height: 70svh;
+  }
+}
+
+/* ==========================================================================
+   Chat (iMessage style), for residents and therapists
+   ========================================================================== */
+:root {
+  --im-blue: #007aff;
+  --im-gray: #e9e9eb;
+  --im-gray-ink: #000;
+  --im-bg: var(--surface);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --im-blue: #0a84ff;
+    --im-gray: #3a3a3c;
+    --im-gray-ink: #fff;
+  }
+}
+
+:root[data-theme="dark"] {
+  --im-blue: #0a84ff;
+  --im-gray: #3a3a3c;
+  --im-gray-ink: #fff;
+}
+
+.im {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--im-bg);
+}
+
+.im-scroll {
+  flex: 1;
+  min-height: 240px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px 8px;
+}
+
+.im-loading {
+  margin: auto;
+}
+
+.im-empty {
+  margin: auto;
+  max-width: 320px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+
+
+.im-row {
+  display: flex;
+  margin-top: 2px;
+}
+
+.im-row.is-first {
+  margin-top: 8px;
+}
+
+.im-row--me {
+  justify-content: flex-end;
+}
+
+.im-bubble {
+  position: relative;
+  max-width: min(72%, 520px);
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 16px;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.im-row--me .im-bubble {
+  color: #fff;
+  background: var(--im-blue);
+}
+
+.im-row--them .im-bubble {
+  color: var(--im-gray-ink);
+  background: var(--im-gray);
+}
+
+/* The little tail on the last bubble of a run */
+.im-bubble.has-tail::before,
+.im-bubble.has-tail::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  height: 20px;
+}
+
+.im-row--me .im-bubble.has-tail::before {
+  right: -7px;
+  width: 20px;
+  background: var(--im-blue);
+  border-bottom-left-radius: 16px 14px;
+}
+
+.im-row--me .im-bubble.has-tail::after {
+  right: -26px;
+  width: 26px;
+  background: var(--im-bg);
+  border-bottom-left-radius: 10px;
+}
+
+.im-row--them .im-bubble.has-tail::before {
+  left: -7px;
+  width: 20px;
+  background: var(--im-gray);
+  border-bottom-right-radius: 16px 14px;
+}
+
+.im-row--them .im-bubble.has-tail::after {
+  left: -26px;
+  width: 26px;
+  background: var(--im-bg);
+  border-bottom-right-radius: 10px;
+}
+
+.im-receipt {
+  align-self: flex-end;
+  margin: 3px 4px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.im-error {
+  margin: 0 20px;
+}
+
+/* The message box: a pill with the send arrow inside */
+.im-compose {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin: 8px 16px 16px;
+  padding: 4px 4px 4px 16px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+}
+
+.im-compose:focus-within {
+  border-color: var(--ink-3);
+}
+
+.im-compose textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 140px;
+  padding: 7px 0;
+  border: none;
+  outline: none;
+  resize: none;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--ink);
+  background: none;
+}
+
+.im-send {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--im-blue);
+  cursor: pointer;
+}
+
+.im-send:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Residents: bigger everything */
+.im--large .im-bubble {
+  font-size: 20px;
+  padding: 10px 16px;
+}
+
+.im--large .im-name,
+.im--large .im-time,
+.im--large .im-receipt {
+  font-size: 14px;
+}
+
+.im-compose.im--large {
+  margin: 0;
+  padding: 6px 6px 6px 18px;
+  border-radius: 28px;
+}
+
+.im-compose.im--large textarea {
+  font-size: 19px;
+}
+
+.im-compose.im--large .im-send {
+  width: 44px;
+  height: 44px;
+}
+
+.msg-im {
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  overflow: hidden;
+  max-height: 58svh;
+}
+
+
+
+
+
+
+
+
+
+/* In a patient's Messages tab, the chat sits in a card */
+.clinic-patient .im {
+  max-height: 64vh;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+
+
+
+
+/* --- Messaging, round 3: reference layout, system font, real-chat feel --- */
+
+/* The workspace reads like a desktop tool: the system's own UI font */
+.ws {
+  font-family: "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+}
+
+
+/* Messages sit at the bottom, by the box, and climb as the chat grows */
+.im-scroll::before {
+  content: "";
+  flex: 1 0 0;
+}
+
+.im-day {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 18px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.im-day::before,
+.im-day::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.im-meta {
+  margin: 12px 6px 4px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.im-meta--me {
+  text-align: right;
+}
+
+.im-row.is-first {
+  margin-top: 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Therapist composer: a card along the bottom with the send button in its corner */
+.im-compose.im-compose--card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  margin: 8px 24px 20px;
+  padding: 12px 14px 8px;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.im-compose--card textarea {
+  font-size: 15px;
+  min-height: 48px;
+}
+
+.im-compose--card .im-send {
+  align-self: flex-end;
+  width: 34px;
+  height: 34px;
+}
+
+.clinic-patient .im-compose.im-compose--card {
+  margin: 8px 12px 12px;
+}
+
+/* ==========================================================================
+   Therapist Messages page (matches the reference inbox)
+   Light, quiet surfaces; Inter; list | conversation
+   ========================================================================== */
+.mp {
+  --mp-bg: #ffffff;
+  --mp-soft: #f4f4f5;
+  --mp-line: #e4e4e7;
+  --mp-ink: #18181b;
+  --mp-ink-2: #52525b;
+  --mp-ink-3: #71717a;
+  --mp-ink-4: #a1a1aa;
+  --mp-hover: #fafafa;
+  --mp-press: #e4e4e7;
+  --mp-toggle-off: #a1a1aa;
+  --im-bg: var(--mp-bg);
+  --im-gray: #e9e9eb;
+  --im-gray-ink: #000000;
+  --im-blue: #007aff;
+  --ink: var(--mp-ink);
+  --ink-2: var(--mp-ink-2);
+  --ink-3: var(--mp-ink-3);
+  --border: var(--mp-line);
+  --surface: var(--mp-bg);
+  --surface-2: var(--mp-soft);
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  color: var(--mp-ink);
+  background: var(--mp-bg);
+  font-size: 14px;
+  letter-spacing: -0.006em;
+}
+
+/* --- Left: conversations --- */
+.mp-list {
+  flex: 0 0 340px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--mp-line);
+}
+
+.mp-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 16px 12px;
+}
+
+.mp-search {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--mp-line);
+  border-radius: 999px;
+  color: var(--mp-ink-4);
+  background: var(--mp-bg);
+}
+
+.mp-search:focus-within {
+  border-color: var(--mp-ink-4);
+}
+
+.mp-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--mp-ink);
+  background: none;
+}
+
+.mp-search input::placeholder {
+  color: var(--mp-ink-4);
+}
+
+.mp-round {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--mp-line);
+  border-radius: 50%;
+  color: var(--mp-ink-2);
+  background: var(--mp-bg);
+  cursor: pointer;
+}
+
+.mp-round:hover {
+  background: var(--mp-soft);
+}
+
+.mp-tabs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--mp-line);
+}
+
+.mp-tablist {
+  flex: 1;
+  display: flex;
+  gap: 18px;
+}
+
+.mp-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 2px 11px;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mp-ink-3);
+  cursor: pointer;
+}
+
+.mp-tab[aria-selected="true"] {
+  color: var(--mp-ink);
+}
+
+.mp-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--mp-ink);
+}
+
+.mp-tab-count {
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  background: #ef4444;
+}
+
+/* "Unread" sits right beside its small toggle */
+.mp-unread {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mp-ink-3);
+  cursor: pointer;
+}
+
+.mp-toggle {
+  position: relative;
+  width: 30px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--mp-toggle-off);
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+
+.mp-toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 160ms ease;
+}
+
+.mp-toggle[aria-checked="true"] {
+  background: var(--mp-ink);
+}
+
+.mp-toggle[aria-checked="true"]::after {
+  transform: translateX(12px);
+  background: var(--mp-bg);
+}
+
+.mp-rows {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.mp-row {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.mp-row:hover {
+  background: var(--mp-hover);
+}
+
+.mp-row.is-open {
+  background: var(--mp-soft);
+}
+
+.mp-row.is-open::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--mp-ink);
+}
+
+.mp-row-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.mp-row-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mp-row-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--mp-ink);
+}
+
+.mp-row-date {
+  flex: none;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mp-ink-3);
+}
+
+.mp-row-count {
+  flex: none;
+  margin-left: auto;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mp-bg);
+  background: var(--mp-ink);
+}
+
+.mp-row-preview {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mp-ink-2);
+}
+
+.mp-none {
+  padding: 20px 16px;
+  font-size: 13px;
+  color: var(--mp-ink-3);
+}
+
+/* --- Right: one conversation --- */
+.mp-chat {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mp-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--mp-line);
+}
+
+.mp-back {
+  display: none;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  color: var(--mp-ink);
+  background: none;
+  cursor: pointer;
+}
+
+.mp-head-who {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  line-height: 1.25;
+}
+
+.mp-head-name {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.mp-head-sub {
+  font-size: 12px;
+  color: var(--mp-ink-3);
+}
+
+.mp-pill {
+  height: 34px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mp-ink);
+  background: var(--mp-soft);
+  cursor: pointer;
+}
+
+.mp-pill:hover,
+.mp-head .mp-round:hover {
+  background: var(--mp-press);
+}
+
+.mp-head .mp-round {
+  border: none;
+  background: var(--mp-soft);
+}
+
+.mp-pick {
+  margin: auto;
+  font-size: 14px;
+  color: var(--mp-ink-3);
+}
+
+/* Thread inside the page: quiet type, reference spacing */
+.mp .im-scroll {
+  padding: 16px 20px 8px;
+}
+
+.mp .im-day {
+  margin: 20px 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mp-ink-2);
+}
+
+.mp .im-meta {
+  margin: 14px 4px 6px;
+  font-size: 11px;
+  color: var(--mp-ink-3);
+}
+
+.mp .im-bubble {
+  max-width: min(70%, 560px);
+  padding: 9px 14px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.mp .im-receipt {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--mp-ink-3);
+}
+
+/* Composer: a white card along the bottom */
+.mp .im-compose.im-compose--card {
+  margin: 8px 16px 16px;
+  padding: 12px 12px 8px 16px;
+  border: 1px solid var(--mp-line);
+  border-radius: 12px;
+  background: var(--mp-bg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* Dark: the same layout in near-black neutrals (device setting or the
+   workspace's theme switch) */
+:root[data-theme="dark"] .mp {
+  --mp-bg: #111113;
+  --mp-soft: #1c1c1f;
+  --mp-line: #27272a;
+  --mp-ink: #fafafa;
+  --mp-ink-2: #a1a1aa;
+  --mp-ink-3: #8b8b94;
+  --mp-ink-4: #63636b;
+  --mp-hover: #17171a;
+  --mp-press: #2a2a2e;
+  --mp-toggle-off: #3f3f46;
+  --im-gray: #2c2c2e;
+  --im-gray-ink: #ffffff;
+  --im-blue: #0a84ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .mp {
+    --mp-bg: #111113;
+    --mp-soft: #1c1c1f;
+    --mp-line: #27272a;
+    --mp-ink: #fafafa;
+    --mp-ink-2: #a1a1aa;
+    --mp-ink-3: #8b8b94;
+    --mp-ink-4: #63636b;
+    --mp-hover: #17171a;
+    --mp-press: #2a2a2e;
+    --mp-toggle-off: #3f3f46;
+    --im-gray: #2c2c2e;
+    --im-gray-ink: #ffffff;
+    --im-blue: #0a84ff;
+  }
+}
+
+.mp .im-compose--card:focus-within {
+  border-color: var(--mp-ink-4);
+}
+
+.mp .im-compose--card textarea {
+  min-height: 52px;
+  font-size: 14px;
+  color: var(--mp-ink);
+}
+
+.mp .im-compose--card textarea::placeholder {
+  color: var(--mp-ink-4);
+}
+
+.mp .im-send {
+  width: 32px;
+  height: 32px;
+}
+
+.mp .im-send:disabled {
+  opacity: 1;
+  color: var(--mp-ink-4);
+  background: none;
+}
+
+/* Phones: one column at a time */
+@media (max-width: 899px) {
+  .mp-list {
+    flex: 1;
+    border-right: none;
+  }
+
+  .mp-chat {
+    display: none;
+  }
+
+  .mp.has-open .mp-list {
+    display: none;
+  }
+
+  .mp.has-open .mp-chat {
+    display: flex;
+  }
+
+  .mp-back {
+    display: grid;
+  }
+
+  /* The workspace is exactly one screen tall; the chat fills what's left
+     under the top bar, so the message box stays in view */
+  .ws:has(.mp) {
+    height: 100svh;
+  }
+
+  .ws:has(.mp) .ws-main {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .mp-head {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .mp-head .mp-round,
+  .mp-head-sub {
+    display: none;
+  }
+
+  .mp-head-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 16px;
+  }
+
+  .mp-pill {
+    padding: 0 12px;
+  }
+}
+
+/* ==========================================================================
+   Workspace: theme switch
+   ========================================================================== */
+.ws-theme {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin-bottom: 6px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ws-theme-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ws-side-ink);
+  cursor: pointer;
+}
+
+.ws-theme-btn[aria-checked="true"] {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+@media (max-width: 899px) {
+  .ws-theme {
+    margin: 0 6px 0 0;
+  }
+
+  .ws-theme-btn span {
+    display: none;
+  }
+
+  .ws-theme-btn {
+    width: 30px;
+  }
+}
+
+/* ==========================================================================
+   Workspace motion
+   Short and purposeful, as dashboard guidelines recommend: feedback in
+   ~90-120ms, indicators and view changes in ~200-260ms, ease-out curves,
+   only transform and opacity animated, and everything off for people who
+   ask their device to reduce motion.
+   ========================================================================== */
+.ws {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-fast: 120ms;
+  --t-base: 220ms;
+}
+
+/* Buttons: colours fade on hover, and a press gives a small squeeze */
+.ws :is(button, a, .btn) {
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out),
+    box-shadow var(--t-fast) var(--ease-out),
+    opacity var(--t-fast) var(--ease-out),
+    transform 90ms var(--ease-out);
+}
+
+.ws :is(.btn, .mp-pill, .mp-round, .ws-theme-btn, .im-send, .ws-chat-profile, .chip-btn, .icon-btn, .plan-stepper button):active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.ws :is(.ws-nav-item, .clinic-row, .mp-row, .mp-tab, .ws-subtab):active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Sidebar: the highlight slides to the item you pick */
+.ws-nav {
+  position: relative;
+}
+
+.ws-nav-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 10px;
+  background: rgba(47, 111, 237, 0.35);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ws-nav-indicator.is-ready {
+  transition:
+    transform 260ms var(--ease-out),
+    width 260ms var(--ease-out),
+    height 260ms var(--ease-out),
+    opacity var(--t-fast) var(--ease-out);
+}
+
+.ws-nav .ws-nav-item {
+  position: relative;
+  z-index: 1;
+}
+
+.ws-nav .ws-nav-item[aria-current="page"] {
+  background: none;
+}
+
+.ws-nav-item svg {
+  transition: transform var(--t-base) var(--ease-spring);
+}
+
+.ws-nav-item:hover svg {
+  transform: translateX(1px) scale(1.06);
+}
+
+/* Tabs: the underline slides to the chosen tab */
+.mp-tablist,
+.ws-subtabs {
+  position: relative;
+}
+
+.mp-tab[aria-selected="true"]::after,
+.ws-subtab[aria-selected="true"] {
+  /* the moving line replaces the static ones */
+  background-image: none;
+}
+
+.mp-tab[aria-selected="true"]::after {
+  display: none;
+}
+
+.ws-subtab[aria-selected="true"] {
+  border-bottom-color: transparent;
+}
+
+.mp-tab-line,
+.ws-subtab-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.mp-tab-line::after,
+.ws-subtab-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: 2px;
+}
+
+.mp-tab-line::after {
+  bottom: -1px;
+  height: 2px;
+  background: var(--mp-ink);
+}
+
+.ws-subtab-line::after {
+  bottom: -1px;
+  height: 3px;
+  background: var(--primary);
+}
+
+.mp-tab-line.is-ready,
+.ws-subtab-line.is-ready {
+  transition:
+    transform var(--t-base) var(--ease-in-out),
+    width var(--t-base) var(--ease-in-out);
+}
+
+/* Switching views: the new one fades in with a slight rise */
+.ws-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  animation: ws-enter var(--t-base) var(--ease-out) both;
+}
+
+@keyframes ws-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Opening a conversation */
+.mp-chat-in {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  animation: ws-fade 180ms var(--ease-out) both;
+}
+
+@keyframes ws-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Lists arrive one row after another (capped, so long lists stay quick) */
+.ws .clinic-row,
+.ws .mp-row {
+  animation: ws-row 240ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+
+@keyframes ws-row {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* Counts pop when they appear or change */
+.ws-pill,
+.mp-row-count,
+.mp-tab-count {
+  animation: ws-pop 260ms var(--ease-spring) both;
+}
+
+@keyframes ws-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* Toggles spring across */
+.mp-toggle::after {
+  transition: transform 220ms var(--ease-spring), background-color var(--t-fast) var(--ease-out);
+}
+
+/* A new message rises in from its side, like on a phone */
+.im-row.is-new .im-bubble {
+  animation: im-in 260ms var(--ease-out) both;
+}
+
+.im-row--me.is-new .im-bubble {
+  transform-origin: 100% 100%;
+}
+
+.im-row--them.is-new .im-bubble {
+  transform-origin: 0% 100%;
+}
+
+@keyframes im-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+}
+
+/* Cards in a patient's overview lift a touch on hover */
+.ws .clinic-kpi,
+.ws .clinic-card {
+  transition: transform var(--t-base) var(--ease-out), box-shadow var(--t-base) var(--ease-out);
+}
+
+.ws .clinic-kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws *,
+  .ws *::before,
+  .ws *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+
+  .ws :is(button, a, .btn):active {
+    transform: none !important;
   }
 }
