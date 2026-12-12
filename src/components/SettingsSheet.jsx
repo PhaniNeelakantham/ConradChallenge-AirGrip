@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useScrollLock } from "../hooks/useScrollLock";
 import { createPortal } from "react-dom";
 import { Check, ChevronRight, Hand, ScanLine, Stethoscope, X } from "lucide-react";
@@ -7,6 +7,8 @@ import { useBaseline } from "../data/baseline";
 import { useGuest } from "../data/guest";
 import { setDevMode, useDevMode } from "../data/devMode";
 import { useProfiles } from "../data/profiles";
+import { setSimpleView, useSimpleView } from "../data/simpleView";
+import LayoutPicker from "./LayoutPicker";
 import Avatar from "../profiles/Avatar";
 import FacilityConnect from "./FacilityConnect";
 import { backendEnabled } from "../backend/client";
@@ -23,17 +25,29 @@ export default function SettingsSheet({ demoMode, onDemoModeChange, onClose, onO
   const baseline = useBaseline(demoMode);
   const guest = useGuest();
   const devMode = useDevMode();
+  const simple = useSimpleView();
+
+  // Closing plays the slide-down first (see .sheet-backdrop.is-closing)
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef(null);
+  const closeSoftly = () => {
+    if (closing) return;
+    setClosing(true);
+    closeTimer.current = setTimeout(onClose, 200);
+  };
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
 
   useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && onClose();
+    // A dropdown that handles Escape itself marks it handled
+    const onKey = (e) => e.key === "Escape" && !e.defaultPrevented && closeSoftly();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  });
 
   const { backdropRef, panelRef: sheetRef } = useScrollLock(); // freeze the page behind the panel
 
   return createPortal(
-    <div className="sheet-backdrop" ref={backdropRef} onClick={onClose}>
+    <div className={`sheet-backdrop${closing ? " is-closing" : ""}`} ref={backdropRef} onClick={closeSoftly}>
       <div
         className="sheet"
         ref={sheetRef}
@@ -44,7 +58,7 @@ export default function SettingsSheet({ demoMode, onDemoModeChange, onClose, onO
       >
         <div className="sheet-head">
           <h2 id="settings-title">Settings</h2>
-          <button className="icon-btn" onClick={onClose} aria-label="Close settings">
+          <button className="icon-btn" onClick={closeSoftly} aria-label="Close settings">
             <X size={22} aria-hidden="true" />
           </button>
         </div>
@@ -81,6 +95,20 @@ export default function SettingsSheet({ demoMode, onDemoModeChange, onClose, onO
           </div>
         )}
 
+        {active && (
+          <>
+            <h3 className="sheet-label" id="layout-label">
+              Layout
+            </h3>
+            <LayoutPicker
+              labelId="layout-label"
+              value={simple ? "simple" : "full"}
+              onChange={(v) => setSimpleView(v === "simple")}
+            />
+            <div className="sheet-divider" />
+          </>
+        )}
+
         <h3 className="sheet-label">Which hand are you training?</h3>
         <div className="hand-choice" role="radiogroup" aria-label="Training hand">
           {HANDS.map((h) => (
@@ -97,10 +125,6 @@ export default function SettingsSheet({ demoMode, onDemoModeChange, onClose, onO
             </button>
           ))}
         </div>
-        <p className="sheet-note">
-          Hold the AirGrip in this hand. Each hand keeps its own baseline and progress, so you can train
-          one or both.
-        </p>
 
         {!baseline && !guest && (
           <button
@@ -131,12 +155,14 @@ export default function SettingsSheet({ demoMode, onDemoModeChange, onClose, onO
             />
           </label>
         )}
-        <label className="switch-row sheet-switch">
-          <span>
-            <strong>Developer mode</strong>
-          </span>
-          <button className="switch" role="switch" aria-label="Developer mode" aria-checked={devMode} onClick={() => setDevMode(!devMode)} />
-        </label>
+        {!simple && (
+          <label className="switch-row sheet-switch">
+            <span>
+              <strong>Developer mode</strong>
+            </span>
+            <button className="switch" role="switch" aria-label="Developer mode" aria-checked={devMode} onClick={() => setDevMode(!devMode)} />
+          </label>
+        )}
 
         {/* For staff, so it sits apart at the bottom. The therapist workspace
             is its own app at /therapist; patients never see it in their nav. */}

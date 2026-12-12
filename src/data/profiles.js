@@ -69,7 +69,7 @@ export function ensureProfile() {
   notify();
 }
 
-// Show the "make it yours" welcome on Home?
+// Is "Tell us about you" still to do on the Home setup checklist?
 export const welcomeDue = (profile) => Boolean(profile?.needsSetup && !profile.welcomeDismissed);
 
 export function getProfiles() {

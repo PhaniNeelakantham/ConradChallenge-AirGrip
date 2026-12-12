@@ -5,6 +5,7 @@ import { getCalibration } from "../data/gripCalibration";
 import { ZERO_READING } from "../ble/useAirGripSensor";
 import ConnectionDetails from "./ConnectionDetails";
 import { phoneMotionSupported } from "../ble/phoneMotion";
+import { useSimpleView } from "../data/simpleView";
 
 const MAX_METER_PSI = 12;
 const AXIS_RANGE_DEG = 90;
@@ -114,6 +115,7 @@ function TransportToggle({ transport, onChange }) {
 }
 
 export default function DevicePanel({ sensor, demoMode, onDemoModeChange, transport, onTransportChange }) {
+  const simple = useSimpleView();
   const { connectionState, reading, error, connect, disconnect } = sensor;
   const connected = connectionState === "connected";
   const usb = transport === "usb";
@@ -157,7 +159,7 @@ export default function DevicePanel({ sensor, demoMode, onDemoModeChange, transp
         </div>
       </div>
 
-      {!demoMode && <TransportToggle transport={transport} onChange={onTransportChange} />}
+      {!demoMode && !simple && <TransportToggle transport={transport} onChange={onTransportChange} />}
       {connected && <LiveMeters reading={reading} demoMode={demoMode} noGrip={phone && !demoMode} />}
       {error && <p className="device-error">{error}</p>}
 
@@ -175,23 +177,27 @@ export default function DevicePanel({ sensor, demoMode, onDemoModeChange, transp
             {demoMode ? "Start demo" : "Connect"}
           </button>
         )}
-        <label className="switch-row">
-          Demo mode
-          <button
-            className="switch"
-            role="switch"
-            aria-checked={demoMode}
-            onClick={() => onDemoModeChange(!demoMode)}
-          />
-        </label>
+        {!simple && (
+          <label className="switch-row">
+            Demo mode
+            <button
+              className="switch"
+              role="switch"
+              aria-checked={demoMode}
+              onClick={() => onDemoModeChange(!demoMode)}
+            />
+          </label>
+        )}
       </div>
 
-      <ConnectionDetails
-        diagnostics={sensor.diagnostics}
-        reading={reading}
-        status={sensor.status}
-        connectionState={connectionState}
-      />
+      {!simple && (
+        <ConnectionDetails
+          diagnostics={sensor.diagnostics}
+          reading={reading}
+          status={sensor.status}
+          connectionState={connectionState}
+        />
+      )}
     </section>
   );
 }

@@ -397,10 +397,6 @@ p {
   background: rgba(255, 255, 255, 0.1);
 }
 
-.tile:hover {
-  transform: translateY(-3px);
-}
-
 .tile:active {
   transform: scale(0.98);
 }
@@ -1413,11 +1409,6 @@ button.game-card {
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
-button.game-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lift);
-}
-
 .play-badge {
   display: inline-flex;
   align-items: center;
@@ -2063,6 +2054,181 @@ button.game-card:hover {
   font-size: 14px;
   font-weight: 700;
   color: var(--ink-2);
+}
+
+/* Setup checklist: the boldest card on Home until the first session */
+.today-card--first {
+  position: relative;
+  overflow: hidden;
+  padding: 26px 24px 24px;
+  border: none;
+  color: #fff;
+  background:
+    radial-gradient(circle at 92% 6%, rgba(94, 234, 212, 0.4), transparent 42%),
+    linear-gradient(140deg, var(--hero-from) 0%, var(--hero-to) 50%, var(--tile-games-to) 125%);
+  box-shadow: 0 20px 44px rgba(31, 42, 107, 0.38);
+  animation: screen-in 420ms ease-out both;
+}
+
+.today-card--first::after {
+  content: "";
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  right: -90px;
+  bottom: -120px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+
+.today-card--first > * {
+  position: relative;
+  z-index: 1;
+}
+
+.today-card--first .today-label {
+  color: var(--teal-bright);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.today-card--first .today-title {
+  margin-top: 6px;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.today-first-btn {
+  min-height: 64px;
+  font-size: 19px;
+  color: var(--hero-from);
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.today-first-btn:hover {
+  filter: brightness(0.96);
+}
+
+.today-first-btn:focus-visible {
+  outline: 3px solid var(--teal-bright);
+  outline-offset: 3px;
+}
+
+.setup-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.setup-count {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.setup-bar {
+  height: 8px;
+  margin: 16px 0 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.setup-bar span {
+  display: block;
+  height: 100%;
+  min-width: 8px;
+  border-radius: inherit;
+  background: var(--teal-bright);
+  transition: width 400ms ease;
+}
+
+.setup-steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setup-step {
+  display: flex;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.setup-step:first-child {
+  border-top: none;
+}
+
+.setup-mark {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--on-hero-2);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.setup-step.is-current .setup-mark {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--teal-bright);
+}
+
+.setup-step.is-done .setup-mark {
+  background: var(--teal-bright);
+  color: var(--hero-from);
+}
+
+.setup-step-body {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+}
+
+.setup-step-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--on-hero-2);
+}
+
+.setup-step.is-current .setup-step-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.setup-step.is-done .setup-step-title {
+  font-weight: 600;
+}
+
+.setup-step-text {
+  margin: 4px 0 16px;
+  font-size: 16px;
+  color: var(--on-hero-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setup-bar span {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .today-card--first {
+    animation: none;
+  }
 }
 
 .btn-big {
@@ -3165,6 +3331,7 @@ button.game-card:hover {
   margin-bottom: 10px;
 }
 
+
 .hand-choice {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3540,11 +3707,11 @@ button.game-card:hover {
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.2));
 }
 
-.tint-lavender .pick-art { --art-from: #9d8cff; --art-to: #5b4fd6; }
-.tint-sky .pick-art { --art-from: #5cb8ff; --art-to: #2f6fe0; }
-.tint-butter .pick-art { --art-from: #ffd166; --art-to: #f59e0b; }
-.tint-peach .pick-art { --art-from: #ffa47a; --art-to: #ef5a3c; }
-.tint-mint .pick-art { --art-from: #4ade80; --art-to: #0e9f6e; }
+.tint-lavender :is(.pick-art, .simple-art) { --art-from: #9d8cff; --art-to: #5b4fd6; }
+.tint-sky :is(.pick-art, .simple-art) { --art-from: #5cb8ff; --art-to: #2f6fe0; }
+.tint-butter :is(.pick-art, .simple-art) { --art-from: #ffd166; --art-to: #f59e0b; }
+.tint-peach :is(.pick-art, .simple-art) { --art-from: #ffa47a; --art-to: #ef5a3c; }
+.tint-mint :is(.pick-art, .simple-art) { --art-from: #4ade80; --art-to: #0e9f6e; }
 
 .pick-tile:not(.is-on) .pick-art {
   opacity: 0.55;
@@ -4166,102 +4333,50 @@ button.game-card:hover {
   cursor: pointer;
 }
 
-/* First-launch welcome on Home */
-.welcome-card {
-  position: relative;
-  overflow: hidden;
-  margin: 4px 0 20px;
-  padding: 24px 22px;
-  border-radius: 28px;
-  color: #fff;
-  background:
-    radial-gradient(circle at 92% 8%, rgba(94, 234, 212, 0.35), transparent 40%),
-    linear-gradient(135deg, var(--hero-from) 0%, var(--hero-to) 55%, var(--tile-games-to) 130%);
-  box-shadow: 0 18px 40px rgba(31, 42, 107, 0.32);
-  animation: screen-in 420ms ease-out both;
+/* First launch: two quick questions */
+.first-run {
+  max-width: 560px;
+  margin-inline: auto;
 }
 
-.welcome-card::after {
-  content: "";
-  position: absolute;
-  width: 220px;
-  height: 220px;
-  right: -80px;
-  bottom: -110px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.07);
-  pointer-events: none;
+.first-run .game-bar {
+  gap: 12px;
 }
 
-.welcome-main {
-  position: relative;
-  z-index: 1;
+.first-run .form-steps {
+  margin-left: 0;
+  margin-right: auto;
 }
 
-.welcome-title {
-  font-size: 30px;
+.first-run-brand {
+  font-size: 18px;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--ink);
 }
 
-.welcome-text {
-  margin-top: 8px;
+.first-run-skip {
+  min-height: 44px;
+  padding: 0 4px;
   font-size: 16px;
-  color: var(--on-hero-2);
-}
-
-.welcome-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 18px;
-  margin-top: 20px;
-}
-
-.welcome-btn {
-  min-height: 56px;
-  padding: 14px 26px;
-  font-size: 17px;
-  color: var(--hero-from);
-  background: #fff;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
-}
-
-.welcome-later {
-  font-size: 16px;
-  color: #fff;
+  color: var(--ink-2);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.welcome-perks {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  gap: 10px;
-  margin: 22px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 15px;
-  font-weight: 600;
+.first-run-body {
+  padding-top: 18px;
+  animation: screen-in 320ms ease-out both;
 }
 
-.welcome-perks li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.first-run-body .eyebrow {
+  color: var(--teal);
 }
 
-.welcome-perk-icon {
-  width: 38px;
-  height: 38px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.14);
-  color: var(--teal-bright);
+@media (prefers-reduced-motion: reduce) {
+  .first-run-body {
+    animation: none;
+  }
 }
 
 /* ==========================================================================
@@ -4369,6 +4484,22 @@ button.game-card:hover {
   .home-main > .today-card,
   .home-main > :last-child {
     margin-bottom: 0;
+  }
+
+  .today-card--first {
+    padding: 34px 32px 32px;
+  }
+
+  .today-card--first .today-title {
+    font-size: 38px;
+  }
+
+  .setup-step-title {
+    font-size: 19px;
+  }
+
+  .setup-step.is-current .setup-step-title {
+    font-size: 22px;
   }
 
   .home-main > * + * {
@@ -4516,33 +4647,6 @@ button.game-card:hover {
   .people-welcome {
     max-width: 520px;
     margin-inline: auto;
-  }
-
-  .welcome-card {
-    display: flex;
-    align-items: center;
-    gap: 40px;
-    padding: 32px 36px;
-  }
-
-  .welcome-main {
-    flex: 1 1 auto;
-  }
-
-  .welcome-title {
-    font-size: 38px;
-  }
-
-  .welcome-text {
-    max-width: 560px;
-    font-size: 17px;
-  }
-
-  .welcome-perks {
-    flex: 0 0 auto;
-    margin: 0;
-    gap: 14px;
-    font-size: 16px;
   }
 }
 
@@ -7844,4 +7948,844 @@ body.is-workspace #root {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   Simple view, in the spirit of Apple's Assistive Access: the same app,
+   reshaped for older eyes and hands. Big type, big targets, one action per
+   tile. Games themselves (.screen--game) are left alone so they still fit.
+   ========================================================================== */
+.simple-view .screen--tabs {
+  max-width: 720px;
+  margin-inline: auto;
+  padding-bottom: 150px;
+}
+
+.simple-view .screen--tabs .eyebrow {
+  font-size: 19px;
+}
+
+.simple-view .screen--tabs .title {
+  font-size: 38px;
+}
+
+.simple-view .screen--tabs .subtitle {
+  font-size: 20px;
+}
+
+.simple-view .screen--tabs .section-title {
+  font-size: 24px;
+}
+
+.simple-view .screen--tabs .btn {
+  min-height: 64px;
+  padding: 16px 24px;
+  font-size: 20px;
+  border-radius: 20px;
+}
+
+.simple-view .screen--tabs .btn-big {
+  min-height: 76px;
+  font-size: 22px;
+}
+
+.simple-view .topbar .status-chip {
+  padding: 12px 18px;
+  font-size: 18px;
+}
+
+.simple-view .topbar .icon-btn {
+  width: 60px;
+  height: 60px;
+}
+
+.simple-view .topbar .icon-btn svg {
+  width: 28px;
+  height: 28px;
+}
+
+/* Big tiles: a large colourful icon with its name underneath */
+.simple-home {
+  display: grid;
+  gap: 18px;
+}
+
+.simple-home > * {
+  margin: 0;
+}
+
+.simple-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.simple-tile {
+  --art-from: #8b7cf6;
+  --art-to: #5b4fd6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 190px;
+  padding: 20px 12px;
+  border: 2px solid var(--border);
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  text-align: center;
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.simple-tile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.simple-tile:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.simple-tile:disabled {
+  cursor: default;
+}
+
+.simple-tile:disabled .simple-art {
+  opacity: 0.45;
+}
+
+.simple-art {
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  border-radius: 26px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.35), transparent 50%),
+    linear-gradient(135deg, var(--art-from), var(--art-to));
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+}
+
+.simple-art svg {
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.2));
+}
+
+.simple-label {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.simple-note {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.art-games { --art-from: var(--tile-games-from); --art-to: var(--tile-games-to); }
+.art-progress { --art-from: var(--tile-progress-from); --art-to: var(--tile-progress-to); }
+.art-check { --art-from: #5cb8ff; --art-to: #2f6fe0; }
+.art-settings { --art-from: #9aa1b8; --art-to: #5c6378; }
+
+/* Home: today's session and the week, larger and plainer */
+.simple-view .today-card {
+  padding: 24px;
+}
+
+.simple-view .today-label {
+  font-size: 18px;
+}
+
+.simple-view .today-title {
+  font-size: 26px;
+}
+
+.simple-view .today-card:not(.today-card--first) .today-steps {
+  display: none;
+}
+
+.simple-view .today-card:not(.today-card--first) .today-title {
+  margin-bottom: 18px;
+}
+
+.simple-view .setup-step-title {
+  font-size: 21px;
+}
+
+.simple-view .setup-step.is-current .setup-step-title {
+  font-size: 24px;
+}
+
+.simple-view .setup-step-text {
+  font-size: 19px;
+}
+
+.simple-view .setup-mark {
+  width: 48px;
+  height: 48px;
+  font-size: 20px;
+}
+
+.simple-view .hero {
+  padding: 26px;
+}
+
+.simple-view .hero-label {
+  font-size: 18px;
+}
+
+.simple-view .hero-value {
+  font-size: 32px;
+}
+
+.simple-view .hero-note {
+  font-size: 19px;
+}
+
+.simple-view .therapist-card {
+  padding: 24px;
+  font-size: 19px;
+}
+
+.simple-view .therapist-note {
+  font-size: 21px;
+}
+
+/* Games: the connection card, large and plain */
+.simple-view .device-title {
+  font-size: 23px;
+}
+
+.simple-view .device-sub {
+  font-size: 19px;
+}
+
+.simple-view .device-actions .btn {
+  flex: 1;
+}
+
+.simple-view .meter-head {
+  font-size: 18px;
+}
+
+.simple-view .meter-track {
+  height: 18px;
+}
+
+/* Progress: one column, big numbers */
+.simple-view .progress-grid {
+  display: block;
+}
+
+.simple-view .progress-score {
+  padding: 26px;
+}
+
+.simple-view .score-message {
+  font-size: 20px;
+}
+
+.simple-view .pill {
+  font-size: 17px;
+  padding: 6px 14px;
+}
+
+.simple-view .stat {
+  padding: 20px;
+}
+
+.simple-view .stat-icon {
+  width: 52px;
+  height: 52px;
+}
+
+.simple-view .stat-label {
+  font-size: 18px;
+}
+
+.simple-view .stat-value {
+  font-size: 34px;
+}
+
+.simple-view .stat-unit {
+  font-size: 18px;
+}
+
+.simple-view .list-row {
+  padding: 16px 0;
+  gap: 16px;
+}
+
+.simple-view .list-icon {
+  width: 56px;
+  height: 56px;
+}
+
+.simple-view .list-title {
+  font-size: 20px;
+}
+
+.simple-view .list-sub,
+.simple-view .list-value {
+  font-size: 18px;
+}
+
+/* Navigation: taller, bigger labels and icons */
+.simple-view .bottom-nav {
+  width: calc(min(560px, 100vw) - 24px);
+}
+
+.simple-view .nav-item {
+  min-height: 74px;
+  font-size: 17px;
+  gap: 5px;
+}
+
+.simple-view .nav-item svg {
+  width: 30px;
+  height: 30px;
+}
+
+/* Settings sheet */
+.simple-view .sheet {
+  font-size: 19px;
+}
+
+.simple-view .sheet-head h2 {
+  font-size: 30px;
+}
+
+.simple-view .sheet-label {
+  font-size: 21px;
+}
+
+.simple-view .sheet-note {
+  font-size: 18px;
+}
+
+.simple-view .sheet .btn {
+  min-height: 60px;
+  font-size: 19px;
+}
+
+.simple-view .picker-btn,
+.simple-view .picker-option {
+  min-height: 66px;
+  font-size: 21px;
+}
+
+/* Landscape: the rail grows to match, and wide screens get three tiles a row */
+@media (orientation: landscape) and (min-width: 720px) {
+  /* Centered, but never under the rail */
+  .simple-view .screen--tabs {
+    max-width: 980px;
+    margin-left: max(calc(116px + env(safe-area-inset-left)), calc((100vw - 980px) / 2));
+    margin-right: auto;
+    padding-bottom: 48px;
+  }
+
+  .simple-view .bottom-nav {
+    width: 112px;
+  }
+
+  .simple-view .nav-item {
+    min-height: 0;
+  }
+
+  .simple-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Home's four tiles sit in one row */
+  .simple-home .simple-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .simple-view .stats {
+    max-width: 640px;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 720px) and (max-height: 520px) {
+  .simple-tile {
+    min-height: 150px;
+  }
+
+  .simple-art {
+    width: 76px;
+    height: 76px;
+  }
+}
+
+/* ==========================================================================
+   Patient app motion
+   A softer version of the Clinic's: gentle ease-out curves, short distances,
+   only transform and opacity animated. Every pointer gets press feedback; a
+   mouse also gets hover. prefers-reduced-motion turns it all off (see the
+   end of this block and the rule near the top of the file).
+   ========================================================================== */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-fast: 120ms;
+  --t-base: 220ms;
+}
+
+/* Switching tabs: the new screen slides in from the side its tab is on.
+   clip (not hidden) so the slide never shows a sideways scrollbar */
+body:has(.screen--tabs) {
+  overflow-x: clip;
+}
+
+.screen--tabs[data-dir="1"] {
+  animation: tab-from-right 340ms var(--ease-out) both;
+}
+
+.screen--tabs[data-dir="-1"] {
+  animation: tab-from-left 340ms var(--ease-out) both;
+}
+
+@keyframes tab-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+@keyframes tab-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+
+/* Cards arrive one after another, top to bottom */
+.screen--tabs
+  :is(.home-main, .home-side-a, .home-side-b, .simple-home, .simple-grid, .games, .stats, .progress-main, .progress-side-a)
+  > * {
+  animation: rise-in 440ms var(--ease-out) backwards;
+  animation-delay: calc((var(--base, 0) + var(--i, 0)) * 55ms + 40ms);
+}
+
+.screen--tabs .card > .list-row {
+  animation: rise-in 360ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms + 200ms);
+}
+
+.home-side-a,
+.progress-side-a {
+  --base: 1;
+}
+
+.home-side-b {
+  --base: 3;
+}
+
+.simple-grid {
+  --base: 2;
+}
+
+:is(.home-main, .home-side-a, .home-side-b, .simple-home, .simple-grid, .games, .stats, .progress-main, .progress-side-a, .card) > :nth-child(2) { --i: 1; }
+:is(.home-main, .home-side-a, .home-side-b, .simple-home, .simple-grid, .games, .stats, .progress-main, .progress-side-a, .card) > :nth-child(3) { --i: 2; }
+:is(.home-main, .home-side-a, .home-side-b, .simple-home, .simple-grid, .games, .stats, .progress-main, .progress-side-a, .card) > :nth-child(4) { --i: 3; }
+:is(.home-main, .home-side-a, .home-side-b, .simple-home, .simple-grid, .games, .stats, .progress-main, .progress-side-a, .card) > :nth-child(5) { --i: 4; }
+:is(.home-main, .home-side-a, .home-side-b, .simple-home, .simple-grid, .games, .stats, .progress-main, .progress-side-a, .card) > :nth-child(n + 6) { --i: 5; }
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* The week's ticks pop in, day by day */
+.day-dot.is-done {
+  animation: pop-in 420ms var(--ease-spring) backwards;
+  animation-delay: calc(var(--d, 0) * 50ms + 250ms);
+}
+
+.week > :nth-child(2) { --d: 1; }
+.week > :nth-child(3) { --d: 2; }
+.week > :nth-child(4) { --d: 3; }
+.week > :nth-child(5) { --d: 4; }
+.week > :nth-child(6) { --d: 5; }
+.week > :nth-child(7) { --d: 6; }
+
+/* Small confirmations: a picked option, a finished setup step, the active tab */
+.choice.is-on svg,
+.hand-option.is-on svg,
+.setup-step.is-done .setup-mark svg,
+.nav-item[aria-current="page"] .nav-icon {
+  animation: pop-in 380ms var(--ease-spring) backwards;
+}
+
+/* scale, not transform, so a mirrored icon (.hand-flip) keeps its flip */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+/* Navigation: the highlight slides to the tab you pick */
+.nav-tabs {
+  position: relative;
+}
+
+.nav-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 20px;
+  background: var(--primary);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 35%, transparent);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.nav-indicator.is-ready {
+  transition:
+    transform 340ms var(--ease-out),
+    width 340ms var(--ease-out),
+    height 340ms var(--ease-out),
+    opacity var(--t-fast) var(--ease-out);
+}
+
+.nav-tabs .nav-item {
+  position: relative;
+  z-index: 1;
+  transition:
+    color var(--t-base) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out),
+    transform 90ms var(--ease-out);
+}
+
+.nav-tabs .nav-item[aria-current="page"] {
+  background: transparent;
+}
+
+@media (orientation: landscape) and (min-width: 720px) {
+  .nav-indicator {
+    border-radius: 22px;
+  }
+}
+
+/* Press feedback, for fingers and mice alike: a small squeeze */
+:is(.game-card, .simple-tile, .tile, .choice, .hand-option, .status-chip, .icon-btn, .topbar-avatar, .baseline-row, .ask-ai, .segmented button, .link-btn) {
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    box-shadow var(--t-base) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+:is(.game-card, .simple-tile, .tile, .baseline-row, .ask-ai):active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+:is(.choice, .hand-option, .status-chip, .icon-btn, .topbar-avatar, .segmented button, .nav-tabs .nav-item):active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.switch::after {
+  transition: transform 300ms var(--ease-spring);
+}
+
+:is(.game-art, .simple-art, .tile-icon) svg,
+.simple-art,
+.topbar-gear svg,
+.tile-top > svg:last-child {
+  transition: transform 300ms var(--ease-out);
+}
+
+/* Mouse only: things you can click lift and come alive on hover */
+@media (hover: hover) and (pointer: fine) {
+  :is(button.game-card, .simple-tile:not(:disabled), .tile, .ask-ai):hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+  }
+
+  button.game-card:hover .game-art svg,
+  .tile:hover .tile-icon svg {
+    transform: scale(1.12) rotate(-6deg);
+  }
+
+  .simple-tile:not(:disabled):hover .simple-art {
+    transform: scale(1.06) rotate(-3deg);
+  }
+
+  .tile:hover .tile-top > svg:last-child {
+    transform: translate(3px, -3px);
+  }
+
+  .topbar-gear:hover svg {
+    transform: rotate(60deg);
+  }
+
+  :is(.icon-btn, .status-chip, .topbar-avatar):hover {
+    border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  }
+
+  :is(.choice, .hand-option):not(.is-on):hover {
+    border-color: color-mix(in srgb, var(--teal) 50%, var(--border));
+  }
+
+  .nav-tabs .nav-item:hover:not([aria-current="page"]) {
+    background: color-mix(in srgb, var(--primary) 9%, transparent);
+  }
+
+  .baseline-row:hover {
+    background: var(--surface-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen--tabs *,
+  .day-dot,
+  .nav-icon {
+    animation-delay: 0ms !important;
+  }
+
+  /* No squeezes or lifts, as in the Clinic */
+  :is(.game-card, .simple-tile, .tile, .baseline-row, .ask-ai, .choice, .hand-option, .status-chip, .icon-btn, .topbar-avatar, .nav-item, .segmented button):is(:active, :hover) {
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   Settings sheet motion
+   ========================================================================== */
+/* Rows arrive one after another as the sheet rises */
+.sheet > * {
+  animation: rise-in 380ms var(--ease-out) backwards;
+  animation-delay: calc(var(--s, 0) * 35ms + 80ms);
+}
+
+.sheet > :nth-child(2) { --s: 1; }
+.sheet > :nth-child(3) { --s: 2; }
+.sheet > :nth-child(4) { --s: 3; }
+.sheet > :nth-child(5) { --s: 4; }
+.sheet > :nth-child(6) { --s: 5; }
+.sheet > :nth-child(7) { --s: 6; }
+.sheet > :nth-child(8) { --s: 7; }
+.sheet > :nth-child(n + 9) { --s: 8; }
+
+.sheet {
+  animation: sheet-up 340ms var(--ease-out) both;
+}
+
+/* Closing: the sheet drops away and the dim lifts */
+.sheet-backdrop.is-closing {
+  animation: fade-out 200ms var(--ease-in-out) forwards;
+}
+
+.sheet-backdrop.is-closing .sheet {
+  animation: sheet-down 200ms var(--ease-in-out) forwards;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-down {
+  to {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+}
+
+.sheet-head .icon-btn svg {
+  transition: transform 260ms var(--ease-out);
+}
+
+.sheet-profile .avatar {
+  animation: pop-in 420ms var(--ease-spring) 120ms backwards;
+}
+
+.hand-option.is-on .hand-check {
+  animation: pop-in 380ms var(--ease-spring) backwards;
+}
+
+.hand-choice + .btn {
+  margin-top: 16px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sheet-head .icon-btn:hover svg {
+    transform: rotate(90deg);
+  }
+
+  .sheet-profile .btn-secondary:hover {
+    background: color-mix(in srgb, var(--primary) 12%, var(--surface-2));
+  }
+}
+
+/* Layout dropdown */
+.picker {
+  position: relative;
+  z-index: 5; /* its list sits over the rows below, even while they animate */
+}
+
+.picker-btn,
+.picker-option {
+  width: 100%;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.picker-btn {
+  justify-content: space-between;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    box-shadow var(--t-base) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+}
+
+.picker-btn:active {
+  transform: scale(0.98);
+}
+
+.picker-btn:focus-visible {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 25%, transparent);
+}
+
+.picker.is-open .picker-btn {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.picker-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  animation: picker-swap 320ms var(--ease-out) backwards;
+}
+
+@keyframes picker-swap {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.picker-icon {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+  color: var(--primary-text);
+  transition: transform 300ms var(--ease-spring);
+}
+
+.picker-chevron {
+  flex: none;
+  color: var(--ink-2);
+  transition: transform 300ms var(--ease-spring);
+}
+
+.picker.is-open .picker-chevron {
+  transform: rotate(180deg);
+}
+
+.picker-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+  transform-origin: 50% 0;
+  animation: picker-open 260ms var(--ease-out) both;
+}
+
+.picker-list:focus {
+  outline: none;
+}
+
+.picker-list.is-closing {
+  animation: picker-close 160ms var(--ease-in-out) forwards;
+}
+
+@keyframes picker-open {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+}
+
+@keyframes picker-close {
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+.picker-option {
+  border-radius: 13px;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out);
+  animation: rise-in 280ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms + 40ms);
+}
+
+.picker-option.is-focus {
+  background: var(--surface-2);
+}
+
+.picker-option.is-focus .picker-icon {
+  transform: scale(1.08) rotate(-4deg);
+}
+
+.picker-option.is-on {
+  color: var(--primary-text);
+}
+
+.picker-check {
+  margin-left: auto;
+  color: var(--primary);
+  animation: pop-in 380ms var(--ease-spring) 120ms backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet > *,
+  .picker-option,
+  .picker-check,
+  .sheet-profile .avatar {
+    animation-delay: 0ms !important;
+  }
+
+  .picker-option.is-focus .picker-icon,
+  .picker-btn:active {
+    transform: none;
+  }
 }

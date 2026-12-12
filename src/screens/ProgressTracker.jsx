@@ -34,6 +34,7 @@ import { getBaseline } from "../data/baseline";
 import ProgressChat from "../ai/ProgressChat";
 import { buildProgressSummary } from "../ai/progressSummary";
 import { MessageCircle } from "lucide-react";
+import { useSimpleView } from "../data/simpleView";
 
 const ADVANCED_KEY = "airgrip.advancedOpen";
 function loadAdvancedOpen() {
@@ -89,7 +90,9 @@ export default function ProgressTracker({ sessions, demoMode, onNavigate }) {
   const hand = useHand();
   const { active } = useProfiles();
   const guest = useGuest() && !demoMode;
-  const [rangeId, setRangeId] = useState("30d");
+  const simple = useSimpleView();
+  const [pickedRange, setRangeId] = useState("30d");
+  const rangeId = simple ? "30d" : pickedRange; // simple view: always the last 30 days
   const [chatOpen, setChatOpen] = useState(false);
   // What the AI helper is told: this person's numbers only
   const aiSummary = useMemo(
@@ -169,29 +172,31 @@ export default function ProgressTracker({ sessions, demoMode, onNavigate }) {
     <>
       {header}
 
-      <div className="progress-toolbar">
-        {/* AI helper: explains these numbers in plain words */}
-        {!guest && (
-          <button className="ask-ai" onClick={() => setChatOpen(true)}>
-            <span className="ask-ai-mark" aria-hidden="true">
-              <MessageCircle size={18} />
-            </span>
-            <span className="ask-ai-text">
-              <strong>Ask about my progress</strong>
-              <span>Have your data explained simply by AI</span>
-            </span>
-          </button>
-        )}
-        {chatOpen && <ProgressChat summary={aiSummary} demoMode={demoMode} onClose={() => setChatOpen(false)} />}
-
-        <div className="segmented" role="group" aria-label="Time range">
-          {RANGE_OPTIONS.map((opt) => (
-            <button key={opt.id} aria-pressed={opt.id === rangeId} onClick={() => setRangeId(opt.id)}>
-              {opt.label}
+      {!simple && (
+        <div className="progress-toolbar">
+          {/* AI helper: explains these numbers in plain words */}
+          {!guest && (
+            <button className="ask-ai" onClick={() => setChatOpen(true)}>
+              <span className="ask-ai-mark" aria-hidden="true">
+                <MessageCircle size={18} />
+              </span>
+              <span className="ask-ai-text">
+                <strong>Ask about my progress</strong>
+                <span>Have your data explained simply by AI</span>
+              </span>
             </button>
-          ))}
+          )}
+          {chatOpen && <ProgressChat summary={aiSummary} demoMode={demoMode} onClose={() => setChatOpen(false)} />}
+
+          <div className="segmented" role="group" aria-label="Time range">
+            {RANGE_OPTIONS.map((opt) => (
+              <button key={opt.id} aria-pressed={opt.id === rangeId} onClick={() => setRangeId(opt.id)}>
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Two columns in landscape: score and chart on the left, numbers and history on the right */}
       <div className="progress-grid">
@@ -209,26 +214,32 @@ export default function ProgressTracker({ sessions, demoMode, onNavigate }) {
                 <p className="score-message">{band.message}</p>
               </div>
             </div>
-            <details className="explain">
-              <summary>
-                <Info size={16} aria-hidden="true" /> How is this score worked out?
-              </summary>
-              <p>
-                We compare this period with the one before it. A stronger grip, more squeezes, and a wider wrist turn
-                all raise your score. A score of 50 means about the same as before.
-              </p>
-            </details>
-          </section>
-
-          <h2 className="section-title">Grip strength over time</h2>
-          <section className="card">
-            <p className="card-sub">Your average squeeze in each session</p>
-            {gripPoints.length === 0 && data.inRange.length > 0 ? (
-              <p className="card-sub">No grip games in this time range yet.</p>
-            ) : (
-              <LineChart points={gripPoints} valueLabel="Average squeeze" unit="psi" />
+            {!simple && (
+              <details className="explain">
+                <summary>
+                  <Info size={16} aria-hidden="true" /> How is this score worked out?
+                </summary>
+                <p>
+                  We compare this period with the one before it. A stronger grip, more squeezes, and a wider wrist turn
+                  all raise your score. A score of 50 means about the same as before.
+                </p>
+              </details>
             )}
           </section>
+
+          {!simple && (
+            <>
+              <h2 className="section-title">Grip strength over time</h2>
+              <section className="card">
+                <p className="card-sub">Your average squeeze in each session</p>
+                {gripPoints.length === 0 && data.inRange.length > 0 ? (
+                  <p className="card-sub">No grip games in this time range yet.</p>
+                ) : (
+                  <LineChart points={gripPoints} valueLabel="Average squeeze" unit="psi" />
+                )}
+              </section>
+            </>
+          )}
         </div>
 
         <div className="progress-side">
@@ -246,21 +257,25 @@ export default function ProgressTracker({ sessions, demoMode, onNavigate }) {
                 unit={grip === null ? undefined : "psi"}
                 delta={percentChange(data.now.avgPeakForce, data.before.avgPeakForce)}
               />
-              <StatTile
-                icon={Repeat}
-                tint="mint"
-                label="Squeezes per session"
-                value={reps === null ? "—" : Math.round(reps)}
-                delta={percentChange(data.now.avgReps, data.before.avgReps)}
-              />
-              <StatTile
-                icon={RotateCw}
-                tint="lavender"
-                label="Wrist motion"
-                value={wrist === null ? "—" : Math.round(wrist)}
-                unit={wrist === null ? undefined : "°"}
-                delta={percentChange(data.now.avgRotationRange, data.before.avgRotationRange)}
-              />
+              {!simple && (
+                <StatTile
+                  icon={Repeat}
+                  tint="mint"
+                  label="Squeezes per session"
+                  value={reps === null ? "—" : Math.round(reps)}
+                  delta={percentChange(data.now.avgReps, data.before.avgReps)}
+                />
+              )}
+              {!simple && (
+                <StatTile
+                  icon={RotateCw}
+                  tint="lavender"
+                  label="Wrist motion"
+                  value={wrist === null ? "—" : Math.round(wrist)}
+                  unit={wrist === null ? undefined : "°"}
+                  delta={percentChange(data.now.avgRotationRange, data.before.avgRotationRange)}
+                />
+              )}
               <StatTile icon={CalendarCheck} tint="peach" label="Sessions" value={data.shown.count} />
             </div>
           </div>
@@ -279,20 +294,24 @@ export default function ProgressTracker({ sessions, demoMode, onNavigate }) {
         </div>
       </div>
 
-      <button className="adv-toggle" onClick={toggleAdvanced} aria-expanded={showAdvanced}>
-        <Microscope size={18} aria-hidden="true" />
-        {showAdvanced ? "Hide advanced details" : "Show advanced details"}
-        <ChevronDown size={18} aria-hidden="true" className={`adv-chevron${showAdvanced ? " is-open" : ""}`} />
-      </button>
-      {showAdvanced && (
-        <AdvancedDetails
-          inRange={data.inRange}
-          now={data.currentList}
-          before={data.baselineList}
-          compare={compare}
-          allSessions={sessions}
-          demoMode={demoMode}
-        />
+      {!simple && (
+        <>
+          <button className="adv-toggle" onClick={toggleAdvanced} aria-expanded={showAdvanced}>
+            <Microscope size={18} aria-hidden="true" />
+            {showAdvanced ? "Hide advanced details" : "Show advanced details"}
+            <ChevronDown size={18} aria-hidden="true" className={`adv-chevron${showAdvanced ? " is-open" : ""}`} />
+          </button>
+          {showAdvanced && (
+            <AdvancedDetails
+              inRange={data.inRange}
+              now={data.currentList}
+              before={data.baselineList}
+              compare={compare}
+              allSessions={sessions}
+              demoMode={demoMode}
+            />
+          )}
+        </>
       )}
     </>
   );

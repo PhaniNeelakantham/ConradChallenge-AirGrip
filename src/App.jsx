@@ -20,13 +20,17 @@ import { sessionHand, useHand } from "./data/hand";
 import { ensureProfile, getProfiles, sessionOwner, useProfiles } from "./data/profiles";
 import WhoIsPlaying from "./profiles/WhoIsPlaying";
 import ProfileForm from "./profiles/ProfileForm";
+import FirstRun from "./profiles/FirstRun";
 import { getGuest } from "./data/guest";
 import { getDevMode } from "./data/devMode";
 import Messages from "./screens/Messages";
 import { startSync, useSync } from "./backend/sync";
 import { syncInbox } from "./backend/residentInbox";
+import { useSimpleView } from "./data/simpleView";
 
 const TRANSPORT_KEY = "airgrip.transport";
+// Nav order, so a new tab slides in from the side it sits on
+const TAB_ORDER = ["home", "games", "progress", "messages"];
 
 // No sign-up wall: the first launch opens straight into the app with a profile
 // ready to go. Home offers to personalize it whenever they like.
@@ -56,6 +60,7 @@ const GAME_SCREENS = {
 
 function App() {
   const [tab, setTab] = useState("home");
+  const [tabDir, setTabDir] = useState(0); // -1 from the left, 1 from the right, 0 no slide
   // Always starts off: real device + this browser's saved history
   const [demoMode, setDemoMode] = useState(false);
   const [transport, setTransport] = useState(loadTransport);
@@ -76,10 +81,12 @@ function App() {
   const closePeople = () => {
     setPeople(null);
     setTab("home");
+    setTabDir(0);
     window.scrollTo({ top: 0 });
   };
 
   const navigate = (next) => {
+    setTabDir(Math.sign(TAB_ORDER.indexOf(next) - TAB_ORDER.indexOf(tab)));
     setTab(next);
     window.scrollTo({ top: 0 });
   };
@@ -106,10 +113,16 @@ function App() {
     syncInbox();
   }, [device]);
   const showMessages = Boolean(device) && !demoMode;
+  // Simple view restyles the whole page, sheets included
+  const simple = useSimpleView();
+  useEffect(() => {
+    document.documentElement.classList.toggle("simple-view", simple);
+  }, [simple]);
   const shownTab = tab === "messages" && !showMessages ? "home" : tab;
   const leaveGame = useCallback(() => {
     setPlaying(null);
     setTab("games");
+    setTabDir(0);
     window.scrollTo({ top: 0 });
   }, []);
 
@@ -144,6 +157,7 @@ function App() {
   const endSession = useCallback(() => {
     setGuided(null);
     setTab("home");
+    setTabDir(0);
     window.scrollTo({ top: 0 });
   }, []);
   const nextStep = useCallback(
@@ -193,6 +207,7 @@ function App() {
             }}
           />
         )}
+        {people.view === "setup" && active && <FirstRun key={active.id} profile={active} onDone={closePeople} />}
         {people.view === "edit" && active && (
           <ProfileForm
             key={active.id}
@@ -204,18 +219,6 @@ function App() {
                 ensureProfile();
                 closePeople();
               } else setPeople({ view: "who", onStart: true });
-            }}
-          />
-        )}
-        {people.view === "setup" && active && (
-          <ProfileForm
-            key={`setup-${active.id}`}
-            profile={active}
-            setup
-            onClose={closePeople}
-            onBaseline={() => {
-              closePeople();
-              openBaseline();
             }}
           />
         )}
@@ -310,7 +313,7 @@ function App() {
 
   return (
     <>
-      <main key={shownTab} className={`screen screen--tabs screen--${shownTab}`}>
+      <main key={shownTab} className={`screen screen--tabs screen--${shownTab}`} data-dir={tabDir}>
         {shownTab === "home" && (
           <Home
             sessions={sessions}
