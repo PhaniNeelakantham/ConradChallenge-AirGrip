@@ -270,11 +270,11 @@ function NoOrganization({ user }) {
       </div>
 
       {mode === "create" ? (
-        <Field id="org-name" label="Facility or clinic name" required minLength={2} maxLength={80} value={orgName} onChange={(e) => setOrgName(e.target.value)} placeholder="e.g. Maple Grove Senior Living" />
+        <Field id="org-name" label="Facility or clinic name" required minLength={2} maxLength={80} value={orgName} onChange={(e) => setOrgName(e.target.value)} />
       ) : (
         <Field id="org-code" label="Invite code" required inputMode="numeric" autoComplete="one-time-code" maxLength={7} value={code} onChange={(e) => setCode(e.target.value)} placeholder="123456" />
       )}
-      <Field id="org-me" label="Your name, as colleagues see it" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Dr. Rivera" />
+      <Field id="org-me" label="Your name, as colleagues see it" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
 
       <p className="pin-error" role="alert">
         {error}

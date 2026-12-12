@@ -161,7 +161,6 @@ function AddResident({ onAdd }) {
         maxLength={40}
         value={name}
         onChange={(e) => setName(e.target.value)}
-        placeholder="e.g. Rose T."
       />
       <div className="chip-row">
         {["right", "left"].map((h) => (

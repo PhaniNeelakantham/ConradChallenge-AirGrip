@@ -60,7 +60,6 @@ export default function PlanEditor({ profileId, plan, rom, onSave = savePlan }) 
         className="form-input"
         value={fields.condition}
         maxLength={80}
-        placeholder="e.g. Post-stroke, right hand"
         onChange={(e) => set({ condition: e.target.value })}
       />
 
@@ -153,7 +152,6 @@ export default function PlanEditor({ profileId, plan, rom, onSave = savePlan }) 
         rows={3}
         maxLength={280}
         value={fields.note}
-        placeholder="e.g. Keep your forearm resting on the table."
         onChange={(e) => set({ note: e.target.value })}
       />
 
