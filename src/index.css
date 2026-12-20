@@ -8725,8 +8725,9 @@ body:has(.screen--tabs) {
    Other saved looks: style-variants/ (not pushed).
    ========================================================================== */
 
-/* More room to breathe */
-.screen {
+/* More room to breathe. Game screens keep their own padding: they have no
+   bottom bar to clear, and the maze is sized to the space left on screen */
+.screen:not(.screen--game) {
   padding: 24px 22px 136px;
 }
 
