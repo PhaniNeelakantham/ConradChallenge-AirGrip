@@ -8,7 +8,6 @@ import {
   Microscope,
   Repeat,
   RotateCw,
-  TrendingUp,
 } from "lucide-react";
 import {
   RANGE_OPTIONS,
@@ -35,6 +34,10 @@ import ProgressChat from "../ai/ProgressChat";
 import { buildProgressSummary } from "../ai/progressSummary";
 import { MessageCircle } from "lucide-react";
 import { useSimpleView } from "../data/simpleView";
+import Illustration from "../components/Illustration";
+import ProgressGoals from "../components/ProgressGoals";
+import { useActivePlan } from "../data/clinic";
+import { DEMO_PLAN } from "../data/mockSessions";
 
 const ADVANCED_KEY = "airgrip.advancedOpen";
 function loadAdvancedOpen() {
@@ -73,9 +76,7 @@ function SessionRow({ session: s }) {
 function EmptyProgress({ onNavigate }) {
   return (
     <section className="card empty tint-lavender">
-      <div className="empty-icon">
-        <TrendingUp size={30} aria-hidden="true" />
-      </div>
+      <Illustration name="cloud" size={170} className="illo--center" />
       <h2>No sessions yet</h2>
       <p>Play a game and your progress will show up here: your score, charts, and streaks.</p>
       <button className="btn btn-primary" onClick={() => onNavigate("games")}>
@@ -91,6 +92,8 @@ export default function ProgressTracker({ sessions, demoMode, onNavigate }) {
   const { active } = useProfiles();
   const guest = useGuest() && !demoMode;
   const simple = useSimpleView();
+  const activePlan = useActivePlan();
+  const plan = demoMode ? DEMO_PLAN : guest ? null : activePlan;
   const [pickedRange, setRangeId] = useState("30d");
   const rangeId = simple ? "30d" : pickedRange; // simple view: always the last 30 days
   const [chatOpen, setChatOpen] = useState(false);
@@ -227,23 +230,24 @@ export default function ProgressTracker({ sessions, demoMode, onNavigate }) {
             )}
           </section>
 
-          {!simple && (
-            <>
-              <h2 className="section-title">Grip strength over time</h2>
-              <section className="card">
-                <p className="card-sub">Your average squeeze in each session</p>
-                {gripPoints.length === 0 && data.inRange.length > 0 ? (
-                  <p className="card-sub">No grip games in this time range yet.</p>
-                ) : (
-                  <LineChart points={gripPoints} valueLabel="Average squeeze" unit="psi" />
-                )}
-              </section>
-            </>
-          )}
+          <ProgressGoals sessions={sessions} plan={plan} />
         </div>
 
         <div className="progress-side">
           <div className="progress-side-a">
+            {!simple && (
+              <>
+                <h2 className="section-title">Grip strength over time</h2>
+                <section className="card">
+                  <p className="card-sub">Your average squeeze in each session</p>
+                  {gripPoints.length === 0 && data.inRange.length > 0 ? (
+                    <p className="card-sub">No grip games in this time range yet.</p>
+                  ) : (
+                    <LineChart points={gripPoints} valueLabel="Average squeeze" unit="psi" />
+                  )}
+                </section>
+              </>
+            )}
             <h2 className="section-title">
               At a glance
               <span className="section-note">{compare}</span>

@@ -27,6 +27,7 @@ import Messages from "./screens/Messages";
 import { startSync, useSync } from "./backend/sync";
 import { syncInbox } from "./backend/residentInbox";
 import { useSimpleView } from "./data/simpleView";
+import WaveBackground from "./components/WaveBackground";
 
 const TRANSPORT_KEY = "airgrip.transport";
 // Nav order, so a new tab slides in from the side it sits on
@@ -313,6 +314,7 @@ function App() {
 
   return (
     <>
+      <WaveBackground />
       <main key={shownTab} className={`screen screen--tabs screen--${shownTab}`} data-dir={tabDir}>
         {shownTab === "home" && (
           <Home

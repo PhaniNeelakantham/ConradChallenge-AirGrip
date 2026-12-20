@@ -1,61 +1,85 @@
 /* AirGrip design tokens */
 :root {
   color-scheme: light;
-  --font: "Plus Jakarta Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --bg: #f3f5fa;
-  --surface: #ffffff;
-  --surface-2: #f4f5fa;
-  --border: rgba(20, 23, 43, 0.07);
-  --shadow: 0 1px 2px rgba(20, 23, 43, 0.04), 0 8px 24px rgba(20, 23, 43, 0.06);
-  --shadow-lift: 0 14px 34px rgba(20, 23, 43, 0.12);
+  --bg: #fdf9ef;
+  --surface: #fffefa;
+  --surface-2: #f6f0e3;
+  --border: rgba(70, 55, 30, 0.1);
+  --shadow: 0 1px 2px rgba(70, 55, 30, 0.04), 0 6px 20px rgba(70, 55, 30, 0.06);
+  --shadow-lift: 0 12px 32px rgba(70, 55, 30, 0.12);
 
-  --ink: #14172b;
-  --ink-2: #545a75;
-  --ink-3: #7f849e;
+  --ink: #1f2b2a;
+  --ink-2: #4b5654;
+  --ink-3: #5f6a67;
 
-  --primary: #1f2a6b;
+  --primary: #0f6e6a;
   --on-primary: #ffffff;
-  --primary-text: #2f3fa3;
-  --focus: #5b6cf0;
+  --primary-text: #0f6e6a;
+  --focus: #0f6e6a;
 
-  --hero-from: #1f2a6b;
-  --hero-to: #3445b4;
-  --on-hero-2: rgba(255, 255, 255, 0.78);
+  --hero-from: #0f6e6a;
+  --hero-to: #0f6e6a;
+  --on-hero-2: rgba(255, 255, 255, 0.82);
 
-  --teal: #009488;
+  --teal: #12807a;
   --on-teal: #ffffff;
-  --teal-bright: #5eead4;
+  --teal-bright: #8fdcd2;
 
-  --tile-games-from: #12b3a5;
-  --tile-games-to: #0a7f8c;
-  --tile-progress-from: #7a67f0;
-  --tile-progress-to: #4f3fcf;
+  --tile-games-from: #0f6e6a;
+  --tile-games-to: #0f6e6a;
+  --tile-progress-from: #fffefa;
+  --tile-progress-to: #fffefa;
 
-  --tint-lavender: #eeeaff;
-  --icon-lavender: #5543d6;
-  --tint-mint: #dcf6ec;
-  --icon-mint: #0a7a50;
-  --tint-peach: #ffeadf;
-  --icon-peach: #b8511f;
-  --tint-sky: #e1efff;
-  --icon-sky: #1f5fb8;
-  --tint-butter: #fff3cf;
-  --icon-butter: #8f5f00;
+  --tint-lavender: #e0efeb;
+  --icon-lavender: #0f6e6a;
+  --tint-mint: #e0efeb;
+  --icon-mint: #0f6e6a;
+  --tint-peach: #fbe5dc;
+  --icon-peach: #b24f32;
+  --tint-sky: #e0efeb;
+  --icon-sky: #0f6e6a;
+  --tint-butter: #f9eed6;
+  --icon-butter: #7f5600;
+  /* Celebrations only (session complete, goal reached, streaks) */
+  --celebrate: #d9674a;
+  --celebrate-ink: #a4442b;
+  --celebrate-bg: #fbe5dc;
+  --on-celebrate: #ffffff;
 
-  --good: #0b7a3e;
-  --good-bg: #ddf6e7;
-  --bad: #b8431f;
-  --bad-bg: #ffe8de;
+  /* The weekly card on Home: pale teal, dark text */
+  --hero-soft: #dfeee9;
+  --hero-soft-ink: #1f2b2a;
+  --hero-soft-ink-2: #3f5250;
+  --hero-ring: #0f6e6a;
+  --hero-track: rgba(15, 110, 106, 0.16);
+  /* Game pictures and data stats keep their own colors, so they stay easy to tell apart */
+  --data-tint-lavender: #eeeaff;
+  --data-icon-lavender: #5543d6;
+  --data-tint-mint: #dcf6ec;
+  --data-icon-mint: #0a7a50;
+  --data-tint-peach: #ffeadf;
+  --data-icon-peach: #b8511f;
+  --data-tint-sky: #e1efff;
+  --data-icon-sky: #1f5fb8;
+  --data-tint-butter: #fff3cf;
+  --data-icon-butter: #8f5f00;
+  --data-bar: #7a67f0;
+
+  --good: #2b7448;
+  --good-bg: #e0f0e5;
+  --bad: #b3261e;
+  --bad-bg: #fbe4e2;
 
   --bubble-shine: rgba(255, 255, 255, 0.95);
 
-  --gridline: #e7e9f1;
-  --axis: #c9ccda;
+  --gridline: #e8e2d6;
+  --axis: #cfc8ba;
 
-  --desk-base: #ebe8fb;
-  --desk-a: #cfe7ff;
-  --desk-b: #d5f4ec;
+  --desk-base: #f6efe1;
+  --desk-a: #f6efe1;
+  --desk-b: #f6efe1;
 
   --water-top: #6fdcff;
   --water-bottom: #1a9fe8;
@@ -70,52 +94,72 @@
   :root:not([data-theme="light"]) {
     color-scheme: dark;
 
-    --bg: #0d0f1c;
-    --surface: #171a2c;
-    --surface-2: #20243a;
-    --border: rgba(255, 255, 255, 0.07);
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.3);
+    --bg: #121716;
+    --surface: #1b2221;
+    --surface-2: #252d2c;
+    --border: rgba(255, 250, 240, 0.08);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
     --shadow-lift: 0 14px 34px rgba(0, 0, 0, 0.45);
 
-    --ink: #f3f4fa;
-    --ink-2: #b9bcd1;
-    --ink-3: #8b8fa8;
+    --ink: #f4f1ea;
+    --ink-2: #c5cbc7;
+    --ink-3: #a0a8a4;
 
-    --primary: #5563e8;
-    --on-primary: #ffffff;
-    --primary-text: #9aa5ff;
-    --focus: #9aa5ff;
+    --primary: #4cc0b4;
+    --on-primary: #062421;
+    --primary-text: #7fd6cc;
+    --focus: #7fd6cc;
 
-    --hero-from: #232e78;
-    --hero-to: #3a4bc0;
+    --hero-from: #17504b;
+    --hero-to: #17504b;
 
-    --teal: #11a39a;
-    --on-teal: #ffffff;
+    --teal: #4cc0b4;
+    --on-teal: #062421;
 
-    --tint-lavender: #262249;
-    --icon-lavender: #b3a8ff;
-    --tint-mint: #15332b;
-    --icon-mint: #62d6a6;
-    --tint-peach: #3a2519;
-    --icon-peach: #ff9f6e;
-    --tint-sky: #172a45;
-    --icon-sky: #82b6ff;
-    --tint-butter: #372e12;
-    --icon-butter: #f0c24d;
+    --tint-lavender: #173230;
+    --icon-lavender: #7fd6cc;
+    --tint-mint: #173230;
+    --icon-mint: #7fd6cc;
+    --tint-peach: #3a2219;
+    --icon-peach: #f4a083;
+    --tint-sky: #173230;
+    --icon-sky: #7fd6cc;
+    --tint-butter: #352b14;
+    --icon-butter: #e9c467;
+    --celebrate: #f08a6c;
+    --celebrate-ink: #f4a083;
+    --celebrate-bg: #3a2219;
+    --on-celebrate: #2a0f06;
+    --hero-soft: #17302d;
+    --hero-soft-ink: #f4f1ea;
+    --hero-soft-ink-2: #c5cbc7;
+    --hero-ring: #7fd6cc;
+    --hero-track: rgba(127, 214, 204, 0.18);
+    --data-tint-lavender: #262249;
+    --data-icon-lavender: #b3a8ff;
+    --data-tint-mint: #15332b;
+    --data-icon-mint: #62d6a6;
+    --data-tint-peach: #3a2519;
+    --data-icon-peach: #ff9f6e;
+    --data-tint-sky: #172a45;
+    --data-icon-sky: #82b6ff;
+    --data-tint-butter: #372e12;
+    --data-icon-butter: #f0c24d;
+    --data-bar: #9d8cff;
 
-    --good: #5bd98b;
-    --good-bg: rgba(91, 217, 139, 0.14);
-    --bad: #ff9a7a;
-    --bad-bg: rgba(255, 154, 122, 0.14);
+    --good: #7dd3a0;
+    --good-bg: rgba(125, 211, 160, 0.14);
+    --bad: #ff8a80;
+    --bad-bg: rgba(255, 138, 128, 0.14);
 
     --bubble-shine: rgba(255, 255, 255, 0.28);
 
-    --gridline: #262a40;
-    --axis: #3a3f58;
+    --gridline: #2a3231;
+    --axis: #3d4644;
 
-    --desk-base: #0a0b16;
-    --desk-a: #1a1f48;
-    --desk-b: #0f2e2c;
+    --desk-base: #0b0f0e;
+    --desk-a: #0b0f0e;
+    --desk-b: #0b0f0e;
 
     --water-top: #36b8f0;
     --water-bottom: #1173c9;
@@ -129,52 +173,72 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0d0f1c;
-  --surface: #171a2c;
-  --surface-2: #20243a;
-  --border: rgba(255, 255, 255, 0.07);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.3);
+  --bg: #121716;
+  --surface: #1b2221;
+  --surface-2: #252d2c;
+  --border: rgba(255, 250, 240, 0.08);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
   --shadow-lift: 0 14px 34px rgba(0, 0, 0, 0.45);
 
-  --ink: #f3f4fa;
-  --ink-2: #b9bcd1;
-  --ink-3: #8b8fa8;
+  --ink: #f4f1ea;
+  --ink-2: #c5cbc7;
+  --ink-3: #a0a8a4;
 
-  --primary: #5563e8;
-  --on-primary: #ffffff;
-  --primary-text: #9aa5ff;
-  --focus: #9aa5ff;
+  --primary: #4cc0b4;
+  --on-primary: #062421;
+  --primary-text: #7fd6cc;
+  --focus: #7fd6cc;
 
-  --hero-from: #232e78;
-  --hero-to: #3a4bc0;
+  --hero-from: #17504b;
+  --hero-to: #17504b;
 
-  --teal: #11a39a;
-  --on-teal: #ffffff;
+  --teal: #4cc0b4;
+  --on-teal: #062421;
 
-  --tint-lavender: #262249;
-  --icon-lavender: #b3a8ff;
-  --tint-mint: #15332b;
-  --icon-mint: #62d6a6;
-  --tint-peach: #3a2519;
-  --icon-peach: #ff9f6e;
-  --tint-sky: #172a45;
-  --icon-sky: #82b6ff;
-  --tint-butter: #372e12;
-  --icon-butter: #f0c24d;
+  --tint-lavender: #173230;
+  --icon-lavender: #7fd6cc;
+  --tint-mint: #173230;
+  --icon-mint: #7fd6cc;
+  --tint-peach: #3a2219;
+  --icon-peach: #f4a083;
+  --tint-sky: #173230;
+  --icon-sky: #7fd6cc;
+  --tint-butter: #352b14;
+  --icon-butter: #e9c467;
+  --celebrate: #f08a6c;
+  --celebrate-ink: #f4a083;
+  --celebrate-bg: #3a2219;
+  --on-celebrate: #2a0f06;
+  --hero-soft: #17302d;
+  --hero-soft-ink: #f4f1ea;
+  --hero-soft-ink-2: #c5cbc7;
+  --hero-ring: #7fd6cc;
+  --hero-track: rgba(127, 214, 204, 0.18);
+  --data-tint-lavender: #262249;
+  --data-icon-lavender: #b3a8ff;
+  --data-tint-mint: #15332b;
+  --data-icon-mint: #62d6a6;
+  --data-tint-peach: #3a2519;
+  --data-icon-peach: #ff9f6e;
+  --data-tint-sky: #172a45;
+  --data-icon-sky: #82b6ff;
+  --data-tint-butter: #372e12;
+  --data-icon-butter: #f0c24d;
+  --data-bar: #9d8cff;
 
-  --good: #5bd98b;
-  --good-bg: rgba(91, 217, 139, 0.14);
-  --bad: #ff9a7a;
-  --bad-bg: rgba(255, 154, 122, 0.14);
+  --good: #7dd3a0;
+  --good-bg: rgba(125, 211, 160, 0.14);
+  --bad: #ff8a80;
+  --bad-bg: rgba(255, 138, 128, 0.14);
 
   --bubble-shine: rgba(255, 255, 255, 0.28);
 
-  --gridline: #262a40;
-  --axis: #3a3f58;
+  --gridline: #2a3231;
+  --axis: #3d4644;
 
-  --desk-base: #0a0b16;
-  --desk-a: #1a1f48;
-  --desk-b: #0f2e2c;
+  --desk-base: #0b0f0e;
+  --desk-a: #0b0f0e;
+  --desk-b: #0b0f0e;
 
   --water-top: #36b8f0;
   --water-bottom: #1173c9;

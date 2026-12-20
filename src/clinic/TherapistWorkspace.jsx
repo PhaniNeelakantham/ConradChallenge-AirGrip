@@ -24,7 +24,7 @@ import { backendEnabled, staffClient } from "../backend/client";
 import { addPatient, loadCaseload, savePlanRemote, signOut, useStaff, watchSessions } from "../backend/staff";
 import { remoteMessaging } from "../backend/messages";
 import { sampleMessaging } from "../data/sampleMessages";
-import "@fontsource-variable/inter";
+import "@fontsource-variable/atkinson-hyperlegible-next";
 import { getDevice } from "../backend/sync";
 import Avatar from "../profiles/Avatar";
 import PinGate from "./PinGate";
@@ -502,7 +502,7 @@ export default function TherapistWorkspace() {
                     );
                   }}
                 >
-                  <Icon size={19} aria-hidden="true" />
+                  <Icon size={16} aria-hidden="true" />
                   <span>{label}</span>
                   {counts[id] > 0 && (
                     <span key={counts[id]} className={`ws-pill${id === "messages" ? " ws-pill--alert" : ""}`}>
@@ -516,7 +516,7 @@ export default function TherapistWorkspace() {
           <div className="ws-side-foot">
             {install && (
               <button className="ws-nav-item" onClick={install}>
-                <Download size={19} aria-hidden="true" />
+                <Download size={16} aria-hidden="true" />
                 <span>Install AirGrip Clinic</span>
               </button>
             )}
@@ -539,7 +539,7 @@ export default function TherapistWorkspace() {
                   }
                 }}
               >
-                {notify === "on" ? <Bell size={19} aria-hidden="true" /> : <BellOff size={19} aria-hidden="true" />}
+                {notify === "on" ? <Bell size={16} aria-hidden="true" /> : <BellOff size={19} aria-hidden="true" />}
                 <span>{NOTIFY_LABEL[notify]}</span>
               </button>
             )}
@@ -555,7 +555,7 @@ export default function TherapistWorkspace() {
                 setSelectedId(window.matchMedia("(min-width: 900px)").matches ? "first" : null);
               }}
             >
-              <FlaskConical size={19} aria-hidden="true" />
+              <FlaskConical size={16} aria-hidden="true" />
               <span>{sample ? "Exit sample caseload" : "Sample caseload"}</span>
             </button>
             {signedIn && (

@@ -1,5 +1,6 @@
-import { Stethoscope, Target } from "lucide-react";
+import { Target } from "lucide-react";
 import { activeTargets, useActivePlan } from "../data/clinic";
+import Illustration from "./Illustration";
 
 // Patient side: what their therapist set, in plain words
 export default function TherapistCard() {
@@ -9,9 +10,7 @@ export default function TherapistCard() {
   return (
     <section className="therapist-card" aria-label="From your therapist">
       <div className="therapist-card-head">
-        <span className="therapist-card-icon" aria-hidden="true">
-          <Stethoscope size={20} />
-        </span>
+        <Illustration name="clipboard" size={34} className="therapist-card-art" />
         <strong>From your therapist</strong>
       </div>
       {plan.note && <p className="therapist-note">“{plan.note}”</p>}

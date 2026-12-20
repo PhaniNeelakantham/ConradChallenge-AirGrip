@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/atkinson-hyperlegible-next";
 import "./index.css";
 import TherapistWorkspace from "./clinic/TherapistWorkspace.jsx";
 import { registerClinicWorker } from "./clinic/notifications";

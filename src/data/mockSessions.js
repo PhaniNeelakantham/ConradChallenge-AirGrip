@@ -4,6 +4,39 @@ const HISTORY_DAYS = 140;
 // Which game each sample session was
 const SAMPLE_GAMES = ["squeeze-pop", "squeeze-pop", "tilt-maze", "tilt-maze", "garden", "balloon-rescue", "fishing"];
 
+// Farthest reach per wrist motion (degrees), for the games that measure it.
+// Its own random stream, so the other sample numbers stay the same.
+const GAME_MOTIONS = {
+  "tilt-maze": ["extension", "flexion", "supination", "pronation"],
+  garden: ["extension", "flexion"],
+  "balloon-rescue": ["supination", "pronation"],
+  fishing: ["extension", "flexion", "supination", "pronation", "radial", "ulnar"],
+};
+const REACH = {
+  extension: [30, 24],
+  flexion: [34, 26],
+  supination: [40, 22],
+  pronation: [38, 24],
+  radial: [9, 7],
+  ulnar: [14, 9],
+};
+function romPeaksFor(game, progress, noise) {
+  const motions = GAME_MOTIONS[game];
+  if (!motions) return {};
+  return {
+    romPeaks: Object.fromEntries(
+      motions.map((id) => [id, Math.max(3, Math.round(REACH[id][0] + progress * REACH[id][1] + noise() * 4))])
+    ),
+  };
+}
+
+// A sample therapist plan for Demo mode (never saved)
+export const DEMO_PLAN = {
+  targets: { extension: 55, flexion: 60, supination: 65, pronation: 65, radial: null, ulnar: null },
+  repGoal: 10,
+  note: "",
+};
+
 function seededRandom(seed) {
   let s = seed;
   return () => {
@@ -16,6 +49,7 @@ function generateMockSessions() {
   const rand = seededRandom(42);
   const rand2 = seededRandom(1337);
   const rand3 = seededRandom(2024);
+  const rand4 = seededRandom(7);
   const sessions = [];
   const now = Date.now();
   let id = 0;
@@ -39,10 +73,11 @@ function generateMockSessions() {
       const durationS = Math.max(20, 60 + progress * 60 + noise() * 15);
 
       // Advanced measurements, from their own random stream
+      const game = SAMPLE_GAMES[Math.floor(rand3() * SAMPLE_GAMES.length)];
       const n2 = () => (rand2() - 0.5) * 2;
       sessions.push({
         id: id++,
-        game: SAMPLE_GAMES[Math.floor(rand3() * SAMPLE_GAMES.length)],
+        game,
         timestamp: dayStart - s * 3600_000 - Math.floor(rand() * 3600_000),
         durationS,
         peakForcePsi,
@@ -59,6 +94,7 @@ function generateMockSessions() {
         tremorHz: Number((5.3 + n2() * 0.5).toFixed(1)),
         pitchRangeDeg: Math.round(Math.max(10, 42 + progress * 18 + n2() * 6)),
         rollRangeDeg: Math.round(Math.max(10, 30 + progress * 15 + n2() * 6)),
+        ...romPeaksFor(game, progress, () => (rand4() - 0.5) * 2),
       });
     }
   }

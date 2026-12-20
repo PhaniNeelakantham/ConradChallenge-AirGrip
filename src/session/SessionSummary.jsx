@@ -1,7 +1,8 @@
-import { Flame, House, PartyPopper, Timer, TrendingUp } from "lucide-react";
+import { Flame, House, Timer, TrendingUp } from "lucide-react";
 import { GAMES } from "../data/games";
 import { currentStreak, weekOverview } from "../data/insights";
 import { useProfiles, weeklyGoalOf } from "../data/profiles";
+import Illustration from "../components/Illustration";
 
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 
@@ -36,9 +37,7 @@ export default function SessionSummary({ results, durationMs, sessions, demoMode
   return (
     <>
       <section className="summary-hero">
-        <div className="summary-icon">
-          <PartyPopper size={38} aria-hidden="true" />
-        </div>
+        <Illustration name="trophy" size={130} className="illo--center" />
         <h1 className="title">Session complete!</h1>
       </section>
 

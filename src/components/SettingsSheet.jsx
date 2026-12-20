@@ -12,6 +12,7 @@ import LayoutPicker from "./LayoutPicker";
 import Avatar from "../profiles/Avatar";
 import FacilityConnect from "./FacilityConnect";
 import { backendEnabled } from "../backend/client";
+import { setBackgroundMotion, useBackgroundMotion } from "../data/backgroundMotion";
 
 const HANDS = [
   { id: "left", label: "Left hand" },
@@ -23,6 +24,7 @@ export default function SettingsSheet({ demoMode, onDemoModeChange, onClose, onO
   const { active } = useProfiles();
   const hand = useHand();
   const baseline = useBaseline(demoMode);
+  const bgMotion = useBackgroundMotion();
   const guest = useGuest();
   const devMode = useDevMode();
   const simple = useSimpleView();
@@ -140,6 +142,19 @@ export default function SettingsSheet({ demoMode, onDemoModeChange, onClose, onO
 
 
         <div className="sheet-divider" />
+        <label className="switch-row sheet-switch">
+          <span>
+            <strong>Moving background</strong>
+            <small className="sheet-switch-note">Slow waves along the bottom of the screen.</small>
+          </span>
+          <button
+            className="switch"
+            role="switch"
+            aria-label="Moving background"
+            aria-checked={bgMotion}
+            onClick={() => setBackgroundMotion(!bgMotion)}
+          />
+        </label>
         {onDemoModeChange && (
           <label className="switch-row sheet-switch">
             <span>

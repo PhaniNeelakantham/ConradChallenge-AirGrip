@@ -10,6 +10,7 @@ import ConnectionPause from "../ConnectionPause";
 import ResultActions, { StepTag } from "../ResultActions";
 import { createGripTracker, createTremorTracker, fatiguePct } from "../metrics";
 import { toAngles } from "../../ble/orientation";
+import Illustration from "../../components/Illustration";
 
 const TOTAL_BUBBLES = 15;
 const RISE_SECONDS = 9;
@@ -391,6 +392,7 @@ export default function SqueezePop({
             <SqueezeMeter level={view.level} target={view.bubble?.target.level} fillRef={meterFillRef} />
             {view.restSeconds > 0 && (
               <div className="rest-chip">
+                <Illustration name="cloud" size={84} />
                 <span>Nice work! Relax your hand…</span>
                 <strong className="rest-count">{view.restSeconds}</strong>
               </div>

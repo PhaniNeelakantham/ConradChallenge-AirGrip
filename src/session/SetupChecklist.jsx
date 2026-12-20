@@ -1,5 +1,6 @@
 import { Check, Gamepad2, Play, ScanLine, UserRound } from "lucide-react";
 import { welcomeDue } from "../data/profiles";
+import Illustration from "../components/Illustration";
 
 // Brand-new Home: one card, three steps, and only the next step has a button
 export default function SetupChecklist({ profile, hasBaseline, onAbout, onBaseline, onPlay }) {
@@ -37,6 +38,8 @@ export default function SetupChecklist({ profile, hasBaseline, onAbout, onBaseli
 
   return (
     <section className="today-card today-card--first setup-card" aria-labelledby="setup-title">
+      {/* A friendly wave for brand-new people, peeking over the card's top edge */}
+      <Illustration name="hand" size={64} className="setup-hand" />
       <div className="setup-head">
         <div>
           <div className="today-label">Get started</div>

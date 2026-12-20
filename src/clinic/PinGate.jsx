@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Delete, LockKeyhole } from "lucide-react";
+import { Delete } from "lucide-react";
+import Illustration from "../components/Illustration";
 import { checkPin, clearPin, hasPin, setPin } from "../data/clinic";
 
 const LENGTH = 4;
@@ -50,9 +51,7 @@ export default function PinGate({ onUnlock, onCancel }) {
 
   return (
     <div className="pin">
-      <span className="pin-icon" aria-hidden="true">
-        <LockKeyhole size={30} />
-      </span>
+      <Illustration name="shield" size={88} className="pin-shield" />
       <h1 className="pin-title">{title}</h1>
       <p className="pin-sub">{sub}</p>
       <div className="pin-dots" aria-label={`${pin.length} of ${LENGTH} digits entered`}>

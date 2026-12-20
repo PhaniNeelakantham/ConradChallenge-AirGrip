@@ -19,7 +19,7 @@ export function DeltaChip({ value, goodWhen = "up", suffix = "%" }) {
   );
 }
 
-export default function StatTile({ icon: Icon, tint, label, value, unit, delta }) {
+export default function StatTile({ icon: Icon, tint, label, value, unit, delta, children }) {
   return (
     <div className={`stat tint-${tint}`}>
       <div className="stat-icon">
@@ -31,6 +31,7 @@ export default function StatTile({ icon: Icon, tint, label, value, unit, delta }
         {unit && <span className="stat-unit">{unit}</span>}
       </div>
       <DeltaChip value={delta} />
+      {children}
     </div>
   );
 }

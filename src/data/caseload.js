@@ -11,7 +11,7 @@ const dayKey = (t) => {
 };
 
 // Average of `key` over the first / last few sessions that recorded it
-function startAndNow(sessions, pick, n = 5) {
+export function startAndNow(sessions, pick, n = 5) {
   const values = sessions.map(pick).filter(Number.isFinite);
   if (values.length < 2) return { start: values[0] ?? null, now: values[0] ?? null, count: values.length };
   const k = Math.min(n, Math.floor(values.length / 2));
