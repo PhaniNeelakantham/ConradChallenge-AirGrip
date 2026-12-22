@@ -21,7 +21,7 @@ import { ensureProfile, getProfiles, sessionOwner, useProfiles } from "./data/pr
 import WhoIsPlaying from "./profiles/WhoIsPlaying";
 import ProfileForm from "./profiles/ProfileForm";
 import FirstRun from "./profiles/FirstRun";
-import { getGuest } from "./data/guest";
+import { getGuest, useGuest } from "./data/guest";
 import { getDevMode } from "./data/devMode";
 import Messages from "./screens/Messages";
 import { startSync, useSync } from "./backend/sync";
@@ -113,7 +113,8 @@ function App() {
   useEffect(() => {
     syncInbox();
   }, [device]);
-  const showMessages = Boolean(device) && !demoMode;
+  const guest = useGuest();
+  const showMessages = Boolean(device) && !demoMode && !guest; // a guest never sees a resident's messages
   // Simple view restyles the whole page, sheets included
   const simple = useSimpleView();
   useEffect(() => {
@@ -349,7 +350,7 @@ function App() {
           <ProgressTracker sessions={sessions} demoMode={demoMode} onNavigate={navigate} />
         )}
       </main>
-      <BottomNav tab={shownTab} onChange={navigate} demoMode={demoMode} />
+      <BottomNav tab={shownTab} onChange={navigate} showMessages={showMessages} />
     </>
   );
 }

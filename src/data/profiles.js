@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { emit } from "../backend/events";
+import { getGuest, getGuestRun, subscribeGuest } from "./guest";
 
 // People who use AirGrip on this device
 
@@ -19,6 +20,28 @@ const notify = () => {
   snapshot = null;
   listeners.forEach((fn) => fn());
 };
+
+// A guest stands in for the active person: blank, memory only, new for each guest.
+// The saved profiles and activeId underneath are never touched.
+let guestProfile = null;
+let guestProfileRun = -1;
+function currentGuest() {
+  if (!getGuest()) return null;
+  if (guestProfileRun !== getGuestRun()) {
+    guestProfileRun = getGuestRun();
+    guestProfile = {
+      id: `guest-${guestProfileRun}`,
+      name: "Guest",
+      color: "#64748b",
+      hand: "right",
+      weeklyGoal: DEFAULT_WEEKLY_GOAL,
+      ageRange: null,
+      isGuest: true,
+    };
+  }
+  return guestProfile;
+}
+subscribeGuest(notify);
 
 const newId = () => `p-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -77,14 +100,14 @@ export function getProfiles() {
   return profiles;
 }
 
+// Whoever is playing now, including a guest
 export function getActiveId() {
-  load();
-  return activeId;
+  return getActiveProfile()?.id ?? null;
 }
 
 export function getActiveProfile() {
   load();
-  return profiles.find((p) => p.id === activeId) ?? null;
+  return currentGuest() ?? profiles.find((p) => p.id === activeId) ?? null;
 }
 
 // Storage key for one person's own data, e.g. their right-hand baseline
@@ -123,6 +146,11 @@ export function addProfile(fields) {
 
 export function updateProfile(id, patch) {
   load();
+  if (currentGuest()?.id === id) {
+    guestProfile = { ...guestProfile, ...patch }; // hand or layout, until the next guest
+    notify();
+    return;
+  }
   profiles = profiles.map((p) =>
     p.id === id ? { ...p, ...patch, name: (patch.name ?? p.name).trim() || p.name, updatedAt: Date.now() } : p
   );
@@ -215,7 +243,7 @@ export function subscribeProfiles(fn) {
 
 function getSnapshot() {
   load();
-  if (!snapshot) snapshot = { profiles, active: profiles.find((p) => p.id === activeId) ?? null };
+  if (!snapshot) snapshot = { profiles, active: getActiveProfile() };
   return snapshot;
 }
 

@@ -73,12 +73,16 @@ function SessionRow({ session: s }) {
   );
 }
 
-function EmptyProgress({ onNavigate }) {
+function EmptyProgress({ onNavigate, guest }) {
   return (
     <section className="card empty tint-lavender">
       <Illustration name="cloud" size={170} className="illo--center" />
-      <h2>No sessions yet</h2>
-      <p>Play a game and your progress will show up here: your score, charts, and streaks.</p>
+      <h2>{guest ? "Guest games aren't saved" : "No sessions yet"}</h2>
+      <p>
+        {guest
+          ? "Add yourself as a person to see your score, charts, and streaks here."
+          : "Play a game and your progress will show up here: your score, charts, and streaks."}
+      </p>
       <button className="btn btn-primary" onClick={() => onNavigate("games")}>
         <Gamepad2 size={18} aria-hidden="true" style={{ verticalAlign: "-3px", marginRight: 8 }} />
         Go to games
@@ -166,7 +170,7 @@ export default function ProgressTracker({ sessions, demoMode, onNavigate }) {
     return (
       <>
         {header}
-        <EmptyProgress onNavigate={onNavigate} />
+        <EmptyProgress onNavigate={onNavigate} guest={guest} />
       </>
     );
   }

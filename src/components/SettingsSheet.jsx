@@ -71,19 +71,23 @@ export default function SettingsSheet({ demoMode, onDemoModeChange, onClose, onO
             <div className="sheet-profile-text">
               <strong>{active.name}</strong>
               <span>
-                Goal: {active.weeklyGoal} sessions a week{active.ageRange ? ` · ${active.ageRange}` : ""}
+                {guest
+                  ? "Nothing is saved"
+                  : `Goal: ${active.weeklyGoal} sessions a week${active.ageRange ? ` · ${active.ageRange}` : ""}`}
               </span>
             </div>
             <div className="sheet-profile-actions">
-              <button
-                className="btn btn-secondary"
-                onClick={() => {
-                  onClose();
-                  onEditProfile();
-                }}
-              >
-                Edit profile
-              </button>
+              {!guest && (
+                <button
+                  className="btn btn-secondary"
+                  onClick={() => {
+                    onClose();
+                    onEditProfile();
+                  }}
+                >
+                  Edit profile
+                </button>
+              )}
               <button
                 className="btn btn-secondary"
                 onClick={() => {

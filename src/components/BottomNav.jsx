@@ -1,5 +1,4 @@
 import { Gamepad2, House, MessageCircle, TrendingUp } from "lucide-react";
-import { useSync } from "../backend/sync";
 import { useUnreadCounts } from "../backend/residentInbox";
 import { useProfiles } from "../data/profiles";
 import { useSlidingIndicator } from "../hooks/useSlidingIndicator";
@@ -12,13 +11,12 @@ const ITEMS = [
 
 // The patient's navigation: a bar along the bottom in portrait, a rail down the
 // left in landscape. Therapist tools live in their own workspace (/therapist).
-// Messages appears on a facility device, where residents have a therapist to talk to.
-export default function BottomNav({ tab, onChange, demoMode }) {
-  const { device } = useSync();
+// Messages appears on a facility device (not for guests), where residents have a therapist to talk to.
+export default function BottomNav({ tab, onChange, showMessages }) {
   const { active } = useProfiles();
   const unread = useUnreadCounts()[active?.patientId] ?? 0;
   const { containerRef, indicatorRef } = useSlidingIndicator(); // the highlight slides to the tab you pick
-  const items = device && !demoMode ? [...ITEMS, { id: "messages", label: "Messages", icon: MessageCircle }] : ITEMS;
+  const items = showMessages ? [...ITEMS, { id: "messages", label: "Messages", icon: MessageCircle }] : ITEMS;
 
   return (
     <nav className="bottom-nav" aria-label="Main">

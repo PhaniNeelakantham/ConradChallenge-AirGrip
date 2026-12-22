@@ -1,6 +1,7 @@
 import { GAMES } from "../data/games";
 import { activeKey } from "../data/profiles";
 import { getActivePlan } from "../data/clinic";
+import { getGuest } from "../data/guest";
 
 // Today's guided session: the games the player picked
 export const MIN_PLAN_GAMES = 2;
@@ -54,6 +55,7 @@ export function getPlanIds() {
 export function savePlanIds(ids) {
   const key = planKey();
   savedIds[key] = ids.filter(isPlayable);
+  if (getGuest()) return; // Guest mode: memory only
   try {
     localStorage.setItem(key, JSON.stringify(savedIds[key]));
   } catch {

@@ -1,6 +1,7 @@
 import { Flame, House, Timer, TrendingUp } from "lucide-react";
 import { GAMES } from "../data/games";
 import { currentStreak, weekOverview } from "../data/insights";
+import { useGuest } from "../data/guest";
 import { useProfiles, weeklyGoalOf } from "../data/profiles";
 import Illustration from "../components/Illustration";
 
@@ -29,6 +30,7 @@ function describe(gameId, r) {
 
 export default function SessionSummary({ results, durationMs, sessions, demoMode, onHome, onProgress }) {
   const WEEKLY_GOAL = weeklyGoalOf(useProfiles().active); // this person's goal
+  const guest = useGuest() && !demoMode;
   const minutes = Math.max(1, Math.round(durationMs / 60000));
   const { sessionsThisWeek } = weekOverview(sessions);
   const streak = currentStreak(sessions);
@@ -84,7 +86,9 @@ export default function SessionSummary({ results, durationMs, sessions, demoMode
       </section>
 
       <p className="plan-note summary-goal">
-        {goalLeft === 0
+        {guest
+          ? "Guest session, not saved to anyone's progress."
+          : goalLeft === 0
           ? `Weekly goal reached: ${sessionsThisWeek} of ${WEEKLY_GOAL} sessions this week!`
           : `${sessionsThisWeek} of ${WEEKLY_GOAL} sessions this week. ${goalLeft} more to reach your goal.`}
         {demoMode && " (Demo: this session wasn't saved.)"}
