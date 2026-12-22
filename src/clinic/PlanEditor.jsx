@@ -1,16 +1,10 @@
 import { useState } from "react";
-import { Check, LoaderCircle, Minus, Plus, Sparkles } from "lucide-react";
+import { Check, LoaderCircle, Minus, Plus } from "lucide-react";
 import { DEFAULT_REP_GOAL, MOTIONS, REP_GOALS, TARGET_MAX, TARGET_MIN, savePlan } from "../data/clinic";
 import { PLAYABLE_GAMES } from "../session/plan";
 
 const STEP = 5;
-const roundTo5 = (v) => Math.round(v / 5) * 5;
-
-// Suggested next target: a little past their current best (progressive loading)
-const suggestFor = (m) => {
-  if (m.current === null) return null;
-  return Math.max(TARGET_MIN, Math.min(TARGET_MAX, roundTo5(m.current + 5)));
-};
+const START_TARGET = 30; // same starting point for everyone; the therapist sets it from there
 
 function planFields(plan) {
   return {
@@ -73,14 +67,13 @@ export default function PlanEditor({ profileId, plan, rom, onSave = savePlan }) 
           const value = fields.targets[m.id];
           const on = value !== null;
           const r = rom.find((x) => x.id === m.id);
-          const suggestion = suggestFor(r);
           return (
             <div key={m.id} className={`plan-target${on ? " is-on" : ""}`}>
               <button
                 className="plan-target-toggle"
                 role="switch"
                 aria-checked={on}
-                onClick={() => setTarget(m.id, on ? null : (suggestion ?? 30))}
+                onClick={() => setTarget(m.id, on ? null : START_TARGET)}
               >
                 <span className="plan-check" aria-hidden="true">
                   {on && <Check size={14} strokeWidth={3} />}
@@ -108,11 +101,6 @@ export default function PlanEditor({ profileId, plan, rom, onSave = savePlan }) 
                   >
                     <Plus size={18} aria-hidden="true" />
                   </button>
-                  {suggestion !== null && suggestion !== value && (
-                    <button className="plan-suggest" onClick={() => setTarget(m.id, suggestion)} title="Current best + 5°">
-                      <Sparkles size={14} aria-hidden="true" /> {suggestion}°
-                    </button>
-                  )}
                 </div>
               )}
             </div>

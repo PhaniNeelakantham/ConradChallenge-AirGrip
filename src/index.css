@@ -5537,7 +5537,7 @@ button.game-card {
   gap: 8px;
 }
 
-.plan-stepper > button:not(.plan-suggest) {
+.plan-stepper > button {
   width: 40px;
   height: 40px;
   display: grid;
@@ -5553,20 +5553,6 @@ button.game-card {
   text-align: center;
   font-size: 19px;
   font-variant-numeric: tabular-nums;
-}
-
-.plan-suggest {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 10px;
-  border: 1px dashed var(--icon-lavender);
-  border-radius: 6px;
-  background: none;
-  color: var(--icon-lavender);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .plan-order {
