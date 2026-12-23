@@ -29,6 +29,8 @@ export function angleDelta(a, b) {
 // IMU mounting
 // BNO085 sits 90° CCW on the PCB; change IMU_MOUNT_DEG if it moves
 export const IMU_MOUNT_DEG = 90;
+// Flips tilt up/down from the real device (not demo or phone mode)
+export const REVERSE_PITCH = true;
 
 const mul = (a, b) => ({
   qw: a.qw * b.qw - a.qx * b.qx - a.qy * b.qy - a.qz * b.qz,
@@ -43,6 +45,8 @@ const MOUNT_INV = { qw: MOUNT.qw, qx: 0, qy: 0, qz: -MOUNT.qz };
 
 // Sensor orientation -> board orientation
 export function correctMount(q) {
-  if (IMU_MOUNT_DEG === 0) return q;
-  return mul(mul(MOUNT, q), MOUNT_INV);
+  const board = IMU_MOUNT_DEG === 0 ? q : mul(mul(MOUNT, q), MOUNT_INV);
+  if (!REVERSE_PITCH) return board;
+  const angles = toAngles(board);
+  return fromAngles({ ...angles, pitch: -angles.pitch });
 }
